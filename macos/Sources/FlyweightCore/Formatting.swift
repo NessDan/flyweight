@@ -24,17 +24,27 @@ public enum Format {
     }
 
     public static func timecode(_ seconds: Double, decimals: Int = 3) -> String {
-        let factor = pow(10.0, Double(decimals))
-        let rounded = (max(seconds, 0) * factor).rounded(.toNearestOrAwayFromZero) / factor
-        let whole = Int(floor(rounded))
-        let hours = whole / 3600
-        let minutes = (whole / 60) % 60
-        let secPart = Double(whole % 60) + (rounded - Double(whole))
-        let width = decimals > 0 ? 3 + decimals : 2
-        let rest = String(format: "%0\(width).\(decimals)f", locale: posixLocale, secPart)
+        let clamped = max(seconds, 0)
+        if decimals <= 0 {
+            let total = Int(clamped.rounded(.toNearestOrAwayFromZero))
+            let hours = total / 3600
+            let minutes = (total / 60) % 60
+            let secs = total % 60
+            return hours > 0
+                ? String(format: "%d:%02d:%02d", locale: posixLocale, hours, minutes, secs)
+                : String(format: "%d:%02d", locale: posixLocale, minutes, secs)
+        }
+        let scale = Int64(pow(10.0, Double(decimals)).rounded())
+        let ticks = Int64((clamped * Double(scale)).rounded(.toNearestOrAwayFromZero))
+        let whole = ticks / scale
+        let frac = ticks % scale
+        let hours = Int(whole / 3600)
+        let minutes = Int((whole / 60) % 60)
+        let secs = Int(whole % 60)
+        let fracStr = String(format: "%0\(decimals)lld", locale: posixLocale, frac)
         return hours > 0
-            ? String(format: "%d:%02d:%@", locale: posixLocale, hours, minutes, rest)
-            : "\(minutes):\(rest)"
+            ? String(format: "%d:%02d:%02d.%@", locale: posixLocale, hours, minutes, secs, fracStr)
+            : String(format: "%d:%02d.%@", locale: posixLocale, minutes, secs, fracStr)
     }
 
     public static func parseTimecode(_ text: String) -> Double? {

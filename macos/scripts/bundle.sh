@@ -81,5 +81,10 @@ cat > "$APP_DIR/Contents/Info.plist" <<'PLIST'
 </plist>
 PLIST
 
+# Re-sign ad-hoc after strip so Apple Silicon accepts the bundle without SIGKILL.
+if command -v codesign >/dev/null 2>&1; then
+  codesign --force --deep --sign - "$APP_DIR"
+fi
+
 SIZE_KB=$(( $(stat -f%z "$APP_DIR/Contents/MacOS/Flyweight") / 1024 ))
 echo "Built $APP_DIR (binary: ${SIZE_KB} KB)"
