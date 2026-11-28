@@ -1,15 +1,15 @@
 # Flyweight
 
-**Heavyweight videos. Flyweight files.** A tiny video compressor for Windows 10 and 11.
+**Heavyweight videos. Flyweight files.** A tiny native video compressor for Windows, Mac and Linux.
 
 Drop a video in and get a smaller one out. Or right-click any video and pick a level, or a preset you made.
 If you only want part of a video, or part of the picture, it can trim or crop it on the way.
 
-**[Website](https://getflyweight.com/) · [Download](https://github.com/NessDan/flyweight/releases/latest/download/FlyweightSetup.exe)**
+**[Website](https://getflyweight.com/) · [Windows](https://github.com/NessDan/flyweight/releases/latest/download/FlyweightSetup.exe) · [Mac](https://github.com/NessDan/flyweight/releases/latest/download/Flyweight-macOS.zip) · [Linux](https://github.com/NessDan/flyweight/releases/latest/download/flyweight-linux-x86_64.tar.gz)**
 
-It's a single small program, about 230 KB. It needs no admin rights, nothing runs in the background or at
-startup, and the right-click menu is plain registry entries rather than a shell extension, so Explorer
-doesn't load anything extra. When idle it costs nothing.
+Each version is a small native app — about 230 KB on Windows, 293 KB zipped on Mac, and 393 KB on Linux.
+It needs no admin rights, nothing runs in the background or at startup, and the right-click menus are plain
+entries rather than background extensions. When idle it costs nothing.
 
 The original video is never changed. Results are saved next to it as `name_compressed.mp4`,
 `name_trimmed.mp4` when you kept only part of it, or `name_cropped.mp4` when you kept only part of the
@@ -17,15 +17,18 @@ picture.
 
 ## Install
 
-Download `FlyweightSetup.exe`, run it and click Install. To remove it, use Windows' Apps & features.
+- **Windows:** Download `FlyweightSetup.exe`, run it and click Install. To remove it, use Windows' Apps & features.
+  The program isn't code-signed, so Windows may show a warning the first time (click **More info**, then **Run anyway**).
+  Flyweight uses the ffmpeg already on your PC, and offers to install it if there isn't one (about 550 MB on disk).
+- **Mac (macOS 13+):** Download `Flyweight-macOS.zip`, unzip it, and move `Flyweight.app` to Applications.
+  Install ffmpeg with `brew install ffmpeg` if you don't have it yet. The first time you open it, Control-click
+  `Flyweight.app` and choose **Open**. Finder Quick Actions install automatically on first launch (or via
+  `Flyweight --install`).
+- **Linux (x86_64, GTK 4):** Download `flyweight-linux-x86_64.tar.gz`, extract `flyweight`, and run
+  `./flyweight --install` to add the desktop launcher and KDE Dolphin / GNOME Nautilus right-click menus
+  under your home folder (no sudo needed). Make sure `ffmpeg` and `libgtk-4` are installed from your distro.
 
-The program isn't code-signed, so Windows may show a warning the first time. Click **More info**, then
-**Run anyway**. Each [release](https://github.com/NessDan/flyweight/releases) lists a SHA-256 checksum, so you
-can check your copy with `Get-FileHash .\FlyweightSetup.exe`.
-
-Flyweight uses the ffmpeg already on your PC, and offers to install it if there isn't one (about 550 MB on
-disk). Running setup again updates the app, even while it's open; the new version takes over the next time
-it starts.
+Each [release](https://github.com/NessDan/flyweight/releases) lists SHA-256 checksums so you can verify your copy.
 
 ## The three levels
 
@@ -152,20 +155,25 @@ usual.
 
 ## Building from source
 
-Needs the .NET SDK. The app itself targets .NET Framework 4.8, which ships with Windows.
+All three native apps share one contract spec in `spec/contracts.json` (and UI spec in `spec/UI.md`) so
+presets, ffmpeg arguments, trimming, cropping and formatting stay locked together.
 
-```bash
-pwsh ./build.ps1
-```
-
-That runs the tests and writes `dist\FlyweightSetup.exe`. The tests need ffmpeg on the PATH,
-and some encode with NVENC when an NVIDIA card is present. Tests that show a window or play sound
-skip themselves unless they're on a hidden desktop. `pwsh tests/run-build.ps1` does the same build
-with every test run on one, so nothing appears on screen.
-
-The engine is in `src/Flyweight/Core` and the windows are in `src/Flyweight/UI`.
-`CommandBuilder.cs` holds every decision about what gets passed to ffmpeg when compressing, and
-`FrameGrabber.cs` does the same for the pictures you trim by.
+- **Windows (C# + WPF, .NET Framework 4.8):** Needs the .NET SDK.
+  ```bash
+  pwsh ./build.ps1
+  ```
+  Runs the tests and writes `dist\FlyweightSetup.exe`. `pwsh tests/run-build.ps1` runs every UI/audio test on
+  a hidden desktop so nothing appears on screen. Code lives in `src/Flyweight/Core` and `src/Flyweight/UI`.
+- **Mac (Swift + AppKit, macOS 13+):** Needs Xcode Command Line Tools (`swift`).
+  ```bash
+  cd macos && swift test && bash ./scripts/bundle.sh
+  ```
+  Writes `macos/dist/Flyweight.app`. Code lives in `macos/Sources/FlyweightCore` and `macos/Sources/Flyweight`.
+- **Linux (Rust + GTK4):** Needs Rust and GTK 4 dev headers (`libgtk-4-dev`, `pkg-config`).
+  ```bash
+  cd linux && cargo test && bash ./scripts/install.sh
+  ```
+  Installs `~/.local/bin/flyweight` and registers launcher and file manager menus. Code lives in `linux/src`.
 
 The website is the static page in `docs`, served from Cloudflare. `npx wrangler deploy` publishes it. The small
 Worker in `redirects` sends `http://` and `www.` addresses to the main one, and

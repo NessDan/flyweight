@@ -1,17 +1,18 @@
 # Current work: Native macOS and Linux ports
 
-- **Goal:** Ship pure native Flyweight apps for Windows (C# + WPF), macOS (Swift + AppKit), and Linux (Rust + GTK4) under one repo, locked in step by a shared contract test suite.
-- **Branch:** `main` (tagged `pre-multiplatform` before this work and `v1.2.0-alpha.1` on the initial multiplatform commit).
+- **Goal:** Ship pure native Flyweight apps for Windows (C# + WPF), macOS (Swift + AppKit), and Linux (Rust + GTK4) under one repo, locked in step by `spec/contracts.json`.
+- **Branch:** `main` (tagged `pre-multiplatform` at `59ca224` before this work; `v1.2.0-alpha.1` on initial multiplatform push).
 - **Done:**
-  - Added `spec/contracts.json` and `spec/UI.md` capturing exact presets, `ffprobe` parsing, `CommandBuilder` args, trim/crop math, formatting, and UI rules.
-  - Added `tests/Flyweight.Tests/ContractSpecTests.cs` (6/6 passing on Windows; Windows binary untouched).
-  - Added `.github/workflows/ci.yml` to build and test Windows, macOS (`macos-latest`), and Linux (`ubuntu-latest`).
-  - Built native macOS app in `macos/` (`FlyweightCore` with VideoToolbox + CoreAudio `AudioQueue` + Finder Quick Actions, AppKit UI with `TrimPanel`, `TrimStrip`, 4x loupe `CropBox`, corner progress mode, `scripts/bundle.sh`, and Swift `ContractSpecTests`).
-  - Built native Linux app in `linux/` (Rust core with NVENC/VA-API/CPU + dynamic PipeWire/PulseAudio `SoundOut` + Dolphin/Nautilus menus, GTK4 UI with `TrimPanel`, `TrimStrip`, 4x loupe `CropBox`, `scripts/install.sh`, and Rust `contract_spec` tests).
+  - Shared contract spec (`spec/contracts.json`, `spec/UI.md`) passing on all 3 platforms in GitHub Actions CI (`ci.yml`, run `46178700083` all green):
+    - Windows: `FlyweightSetup.exe` — 232 KB (6/6 contract tests)
+    - macOS: `Flyweight-macOS.zip` — 293 KB (698 KB arm64 binary, ad-hoc signed, 9/9 tests)
+    - Linux: `flyweight-linux-x86_64.tar.gz` — 393 KB (790 KB binary, 8/8 tests)
+  - Added `.github/workflows/release.yml` to build all 3 platforms and publish GitHub Releases with `SHA256SUMS.txt` on `v*` tags.
+  - Updated `docs/` website (`getflyweight.com`) and `README.md` with OS-detected download button + direct Windows/Mac/Linux links pointing to `releases/latest/download/...` (not deployed to Cloudflare yet).
 - **Next:**
-  - Push (after owner OK) to let GitHub Actions compile & test `macos/` and `linux/` and fix any compiler quirks CI flags.
-  - Test `macos/` interactively on MacBook: drag trim handles & 4x crop zoom, test CoreAudio lip-sync, install Finder Quick Actions, and VMAF-calibrate `Presets.videoToolboxQuality` on real footage.
-  - Test `linux/` interactively on a Linux desktop (X11/Wayland, VA-API/NVENC, Dolphin/Nautilus menus).
+  - Test `macos/` interactively on MacBook: drag trim handles & 4x crop zoom, CoreAudio lip-sync, Finder Quick Actions, and VMAF-calibrate `Presets.videoToolboxQuality`.
+  - Test `linux/` interactively on Linux desktop (X11/Wayland, VA-API/NVENC, Dolphin/Nautilus menus).
+  - Tag `v1.2.0` to publish all 3 assets to GitHub Releases, then deploy the updated website with `npx wrangler deploy`.
 - **Open questions:**
-  - macOS distribution: Apple Developer notarization vs. unsigned Homebrew cask.
-  - Linux packaging format after testing: `.deb` / AppImage / Flatpak / tarball.
+  - macOS universal binary (`--arch arm64 --arch x86_64`) vs. Apple Silicon only; Apple notarization vs. unsigned Homebrew cask.
+  - Linux packaging after testing: tarball vs. `.deb` / AppImage / Flatpak.

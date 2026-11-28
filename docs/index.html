@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Flyweight: a tiny video compressor for Windows</title>
-<meta name="description" content="Drop a video in and get a smaller one out, or right-click any video and pick a level. Free for Windows 10 and 11. The app is about 230 KB and nothing runs in the background.">
+<title>Flyweight: a tiny video compressor for Windows, Mac and Linux</title>
+<meta name="description" content="Drop a video in and get a smaller one out, or right-click any video and pick a level. Free for Windows, Mac and Linux. Under 400 KB to download, and nothing runs in the background.">
 <link rel="canonical" href="https://getflyweight.com/">
 <meta name="theme-color" content="#ff2f8e">
 <link rel="icon" href="favicon.ico" sizes="any">
@@ -12,7 +12,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Flyweight">
 <meta property="og:title" content="Flyweight: heavyweight videos, flyweight files">
-<meta property="og:description" content="Drop a video in and get a smaller one out, or right-click any video and pick a level. Free for Windows 10 and 11.">
+<meta property="og:description" content="Drop a video in and get a smaller one out, or right-click any video and pick a level. Free for Windows, Mac and Linux.">
 <meta property="og:url" content="https://getflyweight.com/">
 <meta property="og:image" content="https://getflyweight.com/img/og.png">
 <meta property="og:image:width" content="1200">
@@ -28,9 +28,9 @@
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
   "name": "Flyweight",
-  "description": "A tiny video compressor for Windows. Drop a video in and get a smaller one out, or right-click any video and pick a level.",
+  "description": "A tiny video compressor for Windows, Mac and Linux. Drop a video in and get a smaller one out, or right-click any video and pick a level.",
   "applicationCategory": "MultimediaApplication",
-  "operatingSystem": "Windows 10, Windows 11",
+  "operatingSystem": "Windows 10, Windows 11, macOS 13+, Linux",
   "url": "https://getflyweight.com/",
   "downloadUrl": "https://github.com/NessDan/flyweight/releases/latest/download/FlyweightSetup.exe",
   "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
@@ -54,7 +54,7 @@
   <div class="masthead-inner">
     <div class="masthead-bar">
       <a class="brand" href="#top"><img src="img/icon.png" alt="" width="24" height="24">Flyweight</a>
-      <a class="download" href="https://github.com/NessDan/flyweight/releases/latest/download/FlyweightSetup.exe" aria-label="Download Flyweight for Windows">
+      <a class="download" id="nav-download" href="https://github.com/NessDan/flyweight/releases/latest/download/FlyweightSetup.exe" aria-label="Download Flyweight for Windows">
         <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" focusable="false"><path d="M12 3v12M7 10.5l5 5 5-5M4 20h16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square"/></svg>
         Download
       </a>
@@ -73,23 +73,26 @@
 
   <section class="poster" id="top">
     <div class="wrap">
-      <p class="topline"><span aria-hidden="true">&#9733;&nbsp;&#9733;&nbsp;&#9733;</span> Free for Windows 10 &amp; 11 <span aria-hidden="true">&#9733;&nbsp;&#9733;&nbsp;&#9733;</span></p>
+      <p class="topline"><span aria-hidden="true">&#9733;&nbsp;&#9733;&nbsp;&#9733;</span> Free for Windows, Mac &amp; Linux <span aria-hidden="true">&#9733;&nbsp;&#9733;&nbsp;&#9733;</span></p>
       <h1 class="wordmark display">Flyweight</h1>
       <p class="strap">Heavyweight videos. Flyweight files.</p>
 
       <div class="poster-grid">
         <div class="pitch">
           <p class="lede">Drop a video in and get a smaller one out. Or right-click any video and pick a level. There's nothing to set up, and nothing left running afterward.</p>
-          <a class="download" href="https://github.com/NessDan/flyweight/releases/latest/download/FlyweightSetup.exe">
-            <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" focusable="false"><path d="M12 3v12M7 10.5l5 5 5-5M4 20h16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square"/></svg>
-            Download for Windows
-          </a>
+          <div class="download-block">
+            <a class="download" id="hero-download" href="https://github.com/NessDan/flyweight/releases/latest/download/FlyweightSetup.exe">
+              <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" focusable="false"><path d="M12 3v12M7 10.5l5 5 5-5M4 20h16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square"/></svg>
+              <span>Download for Windows</span>
+            </a>
+            <p class="platforms" id="other-platforms">Also for <a href="https://github.com/NessDan/flyweight/releases/latest/download/Flyweight-macOS.zip">Mac</a><span aria-hidden="true"> &middot; </span><a href="https://github.com/NessDan/flyweight/releases/latest/download/flyweight-linux-x86_64.tar.gz">Linux</a></p>
+          </div>
           <ul class="facts">
-            <li>232 KB</li>
+            <li id="fact-size">232 KB</li>
             <li>No account</li>
             <li>No admin rights</li>
           </ul>
-          <p class="small">Flyweight runs on ffmpeg, the free engine behind many video tools. If you don't have it, Flyweight offers to install it. Windows may warn you the first time you run the download, so <a href="#smartscreen">here's what to click</a>.</p>
+          <p class="small" id="hero-note">Flyweight runs on ffmpeg, the free engine behind many video tools. If you don't have it, Flyweight offers to install it. Windows may warn you the first time you run the download, so <a href="#smartscreen">here's what to click</a>.</p>
         </div>
 
         <section class="weighin knockout" aria-labelledby="weighin-title">
@@ -281,16 +284,16 @@
     <div class="wrap tape-layout">
       <div>
         <h2 class="display section-title">Tale of the tape</h2>
-        <p class="intro">A compressor should use your PC while it's compressing and leave it alone the rest of the time.</p>
-        <p>While it runs, Flyweight goes full speed at low priority, so anything you're doing still goes first. With an NVIDIA card it uses the graphics card's encoder chips, both of them on cards that have two.</p>
+        <p class="intro">A compressor should use your computer while it's compressing and leave it alone the rest of the time.</p>
+        <p>While it runs, Flyweight goes full speed at low priority, so anything you're doing still goes first. It uses your graphics hardware where it can: NVIDIA's encoder chips on Windows (both of them on cards that have two), Apple VideoToolbox on Mac, and NVIDIA or VA-API on Linux.</p>
         <p>Need more control? <strong>Advanced options</strong> covers format (H.265, H.264 or AV1), graphics card or processor, quality, resolution, frame rate, audio, and your own ffmpeg flags. Changes stick, and the right-click menu uses them too.</p>
       </div>
       <dl class="tape knockout">
-        <div><dt>The program</dt><dd>232 KB</dd></div>
+        <div><dt>Download (Win / Mac / Linux)</dt><dd>232 / 293 / 393 KB</dd></div>
         <div><dt>Running when you're not using it</dt><dd>Nothing</dd></div>
-        <div><dt>Starting with Windows</dt><dd>Nothing</dd></div>
+        <div><dt>Starting at login</dt><dd>Nothing</dd></div>
         <div><dt>Admin rights needed</dt><dd>None</dd></div>
-        <div><dt>Added to Explorer</dt><dd>Menu entries only</dd></div>
+        <div><dt>Added to your file manager</dt><dd>Menu entries only</dd></div>
         <div><dt>Videos uploaded anywhere</dt><dd>None</dd></div>
         <div><dt>Speed, 1080p at 60 fps, RTX 5080</dt><dd>About 10&times; real time</dd></div>
         <div><dt>Speed, 4K at 60 fps, RTX 5080</dt><dd>About 3&times; real time</dd></div>
@@ -303,24 +306,24 @@
       <h2 class="display section-title">Fine print</h2>
       <div class="knockout questions">
         <div id="smartscreen">
-          <h3>Windows says it protected my PC. Is this safe?</h3>
-          <p>Windows shows that warning for new programs that aren't signed with a paid certificate. Click <strong>More info</strong>, then <strong>Run anyway</strong>. The code is <a href="https://github.com/NessDan/flyweight">public on GitHub</a>, and each release lists a SHA-256 checksum so you can check your copy.</p>
+          <h3>Windows or Mac says it can't verify the app. Is this safe?</h3>
+          <p>Both Windows and macOS warn on new apps that aren't signed with a paid certificate. On Windows, click <strong>More info</strong>, then <strong>Run anyway</strong>. On Mac, Control-click <code>Flyweight.app</code> and choose <strong>Open</strong>, or allow it under <strong>Privacy &amp; Security</strong> in System Settings. The code is <a href="https://github.com/NessDan/flyweight">public on GitHub</a>, and each release lists a SHA-256 checksum so you can check your copy.</p>
         </div>
         <div>
           <h3>What's ffmpeg, and do I need it?</h3>
-          <p>ffmpeg is the free engine that does the compressing, and Flyweight uses the copy on your PC. If you don't have one, Flyweight offers to install it with Windows' own package manager. That takes about 550 MB of disk space.</p>
+          <p>ffmpeg is the free engine that does the compressing, and Flyweight uses the copy on your computer. On Windows, Flyweight offers to install it with Windows' own package manager (about 550 MB on disk). On Mac, install it with <code>brew install ffmpeg</code>. On Linux, install <code>ffmpeg</code> from your distro's package manager.</p>
         </div>
         <div>
-          <h3>Do I need an NVIDIA graphics card?</h3>
-          <p>No, but it's a lot faster with one. On any other PC, including AMD and Intel graphics, Flyweight uses your processor, which takes longer and keeps your PC busier.</p>
+          <h3>Does it use my graphics card?</h3>
+          <p>Yes, where it can. On Windows it uses NVIDIA cards and falls back to your processor on AMD or Intel. On Mac it uses Apple's built-in VideoToolbox hardware encoder. On Linux it checks for NVIDIA first, then VA-API for AMD and Intel graphics, and falls back to your processor if neither is available.</p>
         </div>
         <div>
-          <h3>Where's the right-click menu on Windows 11?</h3>
-          <p>Windows 11 keeps entries like this under <strong>Show more options</strong>. Holding Shift while you right-click goes straight there.</p>
+          <h3>How do the right-click menus work?</h3>
+          <p>On Windows 11, entries sit under <strong>Show more options</strong> (hold Shift while you right-click to jump straight there). On Mac, Flyweight adds Finder <strong>Quick Actions</strong>; turn them on under System Settings &rsaquo; Privacy &amp; Security &rsaquo; Extensions &rsaquo; Finder if they don't show up right away. On Linux, run <code>./flyweight --install</code> to add the launcher plus KDE Dolphin and GNOME Nautilus menus, all in your home folder without sudo.</p>
         </div>
         <div>
           <h3>Does it send my videos anywhere?</h3>
-          <p>No. Everything happens on your PC. Flyweight has no accounts, no ads and no tracking, and it never connects to the internet itself.</p>
+          <p>No. Everything happens on your computer. Flyweight has no accounts, no ads and no tracking, and it never connects to the internet itself.</p>
         </div>
         <div>
           <h3>Which videos does it work with?</h3>
@@ -336,13 +339,13 @@
         </div>
         <div>
           <h3>How do I remove it?</h3>
-          <p>Use Apps &amp; features in Windows, like any other program. Its menu entries and settings go with it, and your videos stay where they are.</p>
+          <p>On Windows, use Apps &amp; features like any other program. On Mac, run <code>Flyweight --uninstall</code> (or remove its Quick Actions from <code>~/Library/Services</code>) and drag <code>Flyweight.app</code> to the Trash. On Linux, run <code>flyweight --uninstall</code>. Your videos stay where they are.</p>
         </div>
       </div>
     </div>
   </section>
 
-  <a class="finale" href="https://github.com/NessDan/flyweight/releases/latest/download/FlyweightSetup.exe">
+  <a class="finale" id="finale-download" href="https://github.com/NessDan/flyweight/releases/latest/download/FlyweightSetup.exe" aria-label="Download Flyweight for Windows">
     <span class="wrap"><span class="display finale-word">Download Flyweight</span></span>
   </a>
 </main>
@@ -350,7 +353,7 @@
 <footer class="footer">
   <div class="wrap footer-inner">
     <p>Made by <a href="https://github.com/NessDan">NessDan</a>. <a href="https://github.com/NessDan/flyweight">Code on GitHub</a>. <a href="https://github.com/NessDan/flyweight/releases">All releases</a>.</p>
-    <p>Compression by <a href="https://ffmpeg.org">FFmpeg</a>. Flyweight isn't affiliated with the FFmpeg project or NVIDIA.</p>
+    <p>Compression by <a href="https://ffmpeg.org">FFmpeg</a>. Flyweight isn't affiliated with FFmpeg, Apple or NVIDIA.</p>
   </div>
 </footer>
 </body>

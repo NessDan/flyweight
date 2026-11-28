@@ -214,7 +214,7 @@ h1, h2, h3, p, ul, dl, dd, figure { margin: 0; padding: 0; }
 
 .topline {
   font-family: var(--slab);
-  font-size: clamp(0.8125rem, 2cqw, 1.5rem);
+  font-size: clamp(0.8125rem, 1.85cqw, 1.45rem);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   text-align: center;
@@ -279,6 +279,15 @@ h1, h2, h3, p, ul, dl, dd, figure { margin: 0; padding: 0; }
 .download:active { transform: translate(4px, 4px); box-shadow: 2px 2px 0 var(--display-shadow); }
 .download:focus-visible { outline-color: var(--ink); }
 .download svg { flex: none; }
+
+.download-block { display: grid; gap: 10px; }
+
+.platforms {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+.platforms a { text-decoration-thickness: 0.11em; }
 
 .facts {
   display: flex;
@@ -720,7 +729,7 @@ h1, h2, h3, p, ul, dl, dd, figure { margin: 0; padding: 0; }
     font-size: 0.875rem;
   }
 
-  .topline { font-size: 3.1cqw; }
+  .topline { font-size: 2.75cqw; }
   .knockout, .window { box-shadow: 5px 5px 0 var(--shadow); }
   .corner-window { box-shadow: 0 4px 18px rgba(0, 0, 0, 0.5); margin-top: 8px; width: 100%; }
   .screen { padding: 14px 12px 40px; border-width: 6px; }

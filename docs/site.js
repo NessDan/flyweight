@@ -51,3 +51,72 @@
     }, 650);
   }
 })();
+
+// Point the download buttons at the visitor's OS, with direct links to the other two underneath.
+// Without JS, the page defaults to Windows with direct links for Mac and Linux right below.
+(function () {
+  var base = 'https://github.com/NessDan/flyweight/releases/latest/download/';
+  var targets = {
+    windows: {
+      name: 'Windows',
+      label: 'Download for Windows',
+      url: base + 'FlyweightSetup.exe',
+      size: '232 KB',
+      note: 'Flyweight runs on ffmpeg, the free engine behind many video tools. If you don\'t have it, Flyweight offers to install it. Windows may warn you the first time you run the download, so <a href="#smartscreen">here\'s what to click</a>.'
+    },
+    mac: {
+      name: 'Mac',
+      label: 'Download for Mac',
+      url: base + 'Flyweight-macOS.zip',
+      size: '293 KB zip',
+      note: 'Flyweight runs on ffmpeg, the free engine behind many video tools. Install it with <code>brew install ffmpeg</code> if you don\'t have it yet. macOS may warn you the first time you open the app, so <a href="#smartscreen">here\'s what to click</a>.'
+    },
+    linux: {
+      name: 'Linux',
+      label: 'Download for Linux',
+      url: base + 'flyweight-linux-x86_64.tar.gz',
+      size: '393 KB tar.gz',
+      note: 'Flyweight runs on ffmpeg and GTK 4. Extract the archive and run <code>./flyweight --install</code> to add the launcher and right-click menus&mdash;no sudo needed.'
+    }
+  };
+
+  var platform = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || navigator.userAgent || '';
+  var detected = 'windows';
+  if (/mac/i.test(platform) && !/iphone|ipad|ipod/i.test(platform)) {
+    detected = 'mac';
+  } else if (/linux/i.test(platform) && !/android/i.test(platform)) {
+    detected = 'linux';
+  }
+  if (detected === 'windows') return;
+
+  var current = targets[detected];
+  var hero = document.getElementById('hero-download');
+  var nav = document.getElementById('nav-download');
+  var finale = document.getElementById('finale-download');
+  var sizeFact = document.getElementById('fact-size');
+  var note = document.getElementById('hero-note');
+  var others = document.getElementById('other-platforms');
+
+  if (hero) {
+    hero.href = current.url;
+    var heroLabel = hero.querySelector('span');
+    if (heroLabel) heroLabel.textContent = current.label;
+  }
+  if (nav) {
+    nav.href = current.url;
+    nav.setAttribute('aria-label', 'Download Flyweight for ' + current.name);
+  }
+  if (finale) {
+    finale.href = current.url;
+    finale.setAttribute('aria-label', 'Download Flyweight for ' + current.name);
+  }
+  if (sizeFact) sizeFact.textContent = current.size;
+  if (note) note.innerHTML = current.note;
+
+  if (others) {
+    var order = ['windows', 'mac', 'linux'].filter(function (id) { return id !== detected; });
+    others.innerHTML = 'Also for ' + order.map(function (id) {
+      return '<a href="' + targets[id].url + '">' + targets[id].name + '</a>';
+    }).join('<span aria-hidden="true"> &middot; </span>');
+  }
+})();
