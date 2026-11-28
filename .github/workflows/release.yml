@@ -95,6 +95,7 @@ jobs:
       - name: Compute SHA-256 checksums and upload release
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
           TAG_NAME: ${{ inputs.tag || github.ref_name }}
         run: |
           cd release-assets
@@ -104,10 +105,11 @@ jobs:
           if [[ "$TAG_NAME" == *-* ]]; then
             PRERELEASE_FLAG="--prerelease"
           fi
-          if gh release view "$TAG_NAME" >/dev/null 2>&1; then
-            gh release upload "$TAG_NAME" FlyweightSetup.exe Flyweight-macOS.zip flyweight-linux-x86_64.tar.gz SHA256SUMS.txt --clobber
+          if gh release view "$TAG_NAME" --repo "$GH_REPO" >/dev/null 2>&1; then
+            gh release upload "$TAG_NAME" --repo "$GH_REPO" FlyweightSetup.exe Flyweight-macOS.zip flyweight-linux-x86_64.tar.gz SHA256SUMS.txt --clobber
           else
             gh release create "$TAG_NAME" \
+              --repo "$GH_REPO" \
               FlyweightSetup.exe Flyweight-macOS.zip flyweight-linux-x86_64.tar.gz SHA256SUMS.txt \
               --title "Flyweight $TAG_NAME" \
               --generate-notes \
