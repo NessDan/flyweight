@@ -1,0 +1,611 @@
+{
+  "version": 1,
+  "presets": {
+    "defaults": {
+      "Light": {
+        "codec": "Hevc",
+        "encoder": "Auto",
+        "quality": 34,
+        "maxShortSide": 0,
+        "maxFps": 0,
+        "audioKbps": 128,
+        "targetSizeMb": 0,
+        "extraArgs": ""
+      },
+      "Balanced": {
+        "codec": "Hevc",
+        "encoder": "Auto",
+        "quality": 34,
+        "maxShortSide": 1080,
+        "maxFps": 0,
+        "audioKbps": 128,
+        "targetSizeMb": 0,
+        "extraArgs": ""
+      },
+      "Maximum": {
+        "codec": "Hevc",
+        "encoder": "Auto",
+        "quality": 34,
+        "maxShortSide": 720,
+        "maxFps": 30,
+        "audioKbps": 128,
+        "targetSizeMb": 0,
+        "extraArgs": ""
+      }
+    },
+    "defaultQuality": {
+      "H264": 32,
+      "Hevc": 34,
+      "Av1": 44
+    },
+    "cpuCrf": [
+      { "codec": "H264", "quality": 32, "expected": 26 },
+      { "codec": "Hevc", "quality": 34, "expected": 27 },
+      { "codec": "Av1", "quality": 44, "expected": 47 },
+      { "codec": "Hevc", "quality": 38, "expected": 31 }
+    ],
+    "retiredDefaults": [
+      {
+        "level": "Light",
+        "settings": { "codec": "Hevc", "encoder": "Auto", "quality": 28, "maxShortSide": 0, "maxFps": 0, "audioKbps": 192, "targetSizeMb": 0, "extraArgs": "" },
+        "expected": true
+      },
+      {
+        "level": "Balanced",
+        "settings": { "codec": "Hevc", "encoder": "Auto", "quality": 31, "maxShortSide": 1080, "maxFps": 0, "audioKbps": 128, "targetSizeMb": 0, "extraArgs": "" },
+        "expected": true
+      },
+      {
+        "level": "Maximum",
+        "settings": { "codec": "Hevc", "encoder": "Auto", "quality": 34, "maxShortSide": 720, "maxFps": 30, "audioKbps": 96, "targetSizeMb": 0, "extraArgs": "" },
+        "expected": true
+      },
+      {
+        "level": "Balanced",
+        "settings": { "codec": "Hevc", "encoder": "Auto", "quality": 34, "maxShortSide": 1080, "maxFps": 0, "audioKbps": 128, "targetSizeMb": 0, "extraArgs": "" },
+        "expected": false
+      }
+    ],
+    "levelText": [
+      {
+        "level": "Light",
+        "settings": { "codec": "Hevc", "encoder": "Auto", "quality": 34, "maxShortSide": 0, "maxFps": 0, "audioKbps": 128, "targetSizeMb": 0, "extraArgs": "" },
+        "caption": "Full resolution",
+        "summary": "Keeps the full resolution and frame rate, and still shrinks the file a lot.",
+        "describe": "H.265 · full resolution · 128 kbps audio"
+      },
+      {
+        "level": "Balanced",
+        "settings": { "codec": "Hevc", "encoder": "Auto", "quality": 34, "maxShortSide": 1080, "maxFps": 0, "audioKbps": 128, "targetSizeMb": 0, "extraArgs": "" },
+        "caption": "Up to 1080p",
+        "summary": "Keeps the frame rate, and brings anything larger down to 1080p.",
+        "describe": "H.265 · up to 1080p · 128 kbps audio"
+      },
+      {
+        "level": "Maximum",
+        "settings": { "codec": "Hevc", "encoder": "Auto", "quality": 34, "maxShortSide": 720, "maxFps": 30, "audioKbps": 128, "targetSizeMb": 0, "extraArgs": "" },
+        "caption": "Up to 720p, 30 fps",
+        "summary": "The smallest files: brings video down to 720p at 30 fps.",
+        "describe": "H.265 · up to 720p · 30 fps · 128 kbps audio"
+      },
+      {
+        "level": "Balanced",
+        "settings": { "codec": "H264", "encoder": "Cpu", "quality": 32, "maxShortSide": 1080, "maxFps": 0, "audioKbps": 0, "targetSizeMb": 10, "extraArgs": "" },
+        "caption": "Under 10 MB",
+        "summary": "Custom: H.264 · up to 1080p · original audio · under 10 MB · on the processor",
+        "describe": "H.264 · up to 1080p · original audio · under 10 MB · on the processor"
+      },
+      {
+        "level": "Light",
+        "settings": { "codec": "Av1", "encoder": "Cpu", "quality": 44, "maxShortSide": 0, "maxFps": 60, "audioKbps": -1, "targetSizeMb": 0, "extraArgs": "" },
+        "caption": "Full resolution, 60 fps",
+        "summary": "Custom: AV1 · full resolution · 60 fps · no audio · on the processor",
+        "describe": "AV1 · full resolution · 60 fps · no audio · on the processor"
+      }
+    ]
+  },
+  "mediaInfo": [
+    {
+      "name": "4k60_mp4_hdr_rotated",
+      "ffprobeJson": "{\"streams\":[{\"index\":0,\"codec_type\":\"video\",\"codec_name\":\"hevc\",\"width\":3840,\"height\":2160,\"pix_fmt\":\"yuv420p10le\",\"color_range\":\"tv\",\"color_transfer\":\"smpte2084\",\"color_primaries\":\"bt2020\",\"field_order\":\"progressive\",\"sample_aspect_ratio\":\"1:1\",\"avg_frame_rate\":\"60000/1001\",\"r_frame_rate\":\"60/1\",\"start_time\":\"0.000000\",\"duration\":\"60.000000\",\"side_data_list\":[{\"rotation\":-90}]},{\"index\":1,\"codec_type\":\"audio\",\"codec_name\":\"aac\",\"channels\":2,\"bit_rate\":\"128000\"}],\"format\":{\"duration\":\"60.120000\",\"start_time\":\"0.000000\",\"format_name\":\"mov,mp4,m4a,3gp,3g2,mj2\"}}",
+      "expected": {
+        "hasVideo": true,
+        "videoIndex": 0,
+        "displayWidth": 2160,
+        "displayHeight": 3840,
+        "shownAspect": 0.5625,
+        "fps": 59.94005994005994,
+        "isHdr": true,
+        "isHighBitDepth": true,
+        "isFullRange": false,
+        "isInterlaced": false,
+        "hasKeyframeIndex": true,
+        "durationSeconds": 60.12,
+        "startSeconds": 0.0,
+        "pictureSeconds": 60.0,
+        "audioCount": 1,
+        "textSubtitleIndexes": []
+      }
+    },
+    {
+      "name": "mkv_with_cover_subtitles_and_tagged_duration",
+      "ffprobeJson": "{\"streams\":[{\"index\":0,\"codec_type\":\"video\",\"codec_name\":\"mjpeg\",\"width\":600,\"height\":600,\"disposition\":{\"attached_pic\":1}},{\"index\":1,\"codec_type\":\"video\",\"codec_name\":\"h264\",\"width\":720,\"height\":480,\"pix_fmt\":\"yuvj420p\",\"field_order\":\"tt\",\"sample_aspect_ratio\":\"32:27\",\"avg_frame_rate\":\"0/0\",\"r_frame_rate\":\"30000/1001\",\"start_time\":\"0.200000\",\"tags\":{\"DURATION\":\"00:01:30.500\"}},{\"index\":2,\"codec_type\":\"audio\",\"codec_name\":\"ac3\",\"channels\":6,\"bit_rate\":\"384000\"},{\"index\":3,\"codec_type\":\"subtitle\",\"codec_name\":\"subrip\"},{\"index\":4,\"codec_type\":\"subtitle\",\"codec_name\":\"hdmv_pgs_subtitle\"},{\"index\":5,\"codec_type\":\"subtitle\",\"codec_name\":\"ass\"}],\"format\":{\"duration\":\"95.000000\",\"start_time\":\"0.000000\",\"format_name\":\"matroska,webm\"}}",
+      "expected": {
+        "hasVideo": true,
+        "videoIndex": 1,
+        "displayWidth": 720,
+        "displayHeight": 480,
+        "shownAspect": 1.7777777777777777,
+        "fps": 29.97002997002997,
+        "isHdr": false,
+        "isHighBitDepth": false,
+        "isFullRange": true,
+        "isInterlaced": true,
+        "hasKeyframeIndex": true,
+        "durationSeconds": 95.0,
+        "startSeconds": 0.0,
+        "pictureSeconds": 90.7,
+        "audioCount": 1,
+        "textSubtitleIndexes": [3, 5]
+      }
+    },
+    {
+      "name": "mpegts_unindexed_nonzero_start",
+      "ffprobeJson": "{\"streams\":[{\"index\":0,\"codec_type\":\"video\",\"codec_name\":\"h264\",\"width\":1920,\"height\":1080,\"pix_fmt\":\"yuv420p\",\"avg_frame_rate\":\"30/1\",\"start_time\":\"10.000000\",\"duration\":\"45.000000\"},{\"index\":1,\"codec_type\":\"audio\",\"codec_name\":\"mp2\",\"channels\":2,\"bit_rate\":\"192000\"}],\"format\":{\"duration\":\"45.000000\",\"start_time\":\"10.000000\",\"format_name\":\"mpegts\"}}",
+      "expected": {
+        "hasVideo": true,
+        "videoIndex": 0,
+        "displayWidth": 1920,
+        "displayHeight": 1080,
+        "shownAspect": 1.7777777777777777,
+        "fps": 30.0,
+        "isHdr": false,
+        "isHighBitDepth": false,
+        "isFullRange": false,
+        "isInterlaced": false,
+        "hasKeyframeIndex": false,
+        "durationSeconds": 45.0,
+        "startSeconds": 10.0,
+        "pictureSeconds": 45.0,
+        "audioCount": 1,
+        "textSubtitleIndexes": []
+      }
+    }
+  ],
+  "commandBuilder": [
+    {
+      "name": "balanced_cpu_4k60_scales_to_1080p",
+      "input": "in.mp4",
+      "output": "out.mp4",
+      "encoder": "Cpu",
+      "cpuThreads": 8,
+      "targetScale": 1.0,
+      "media": {
+        "durationSeconds": 60.0,
+        "formatName": "mov,mp4",
+        "video": { "index": 0, "width": 3840, "height": 2160, "fps": 60.0, "pixFmt": "yuv420p" },
+        "audio": [{ "index": 1, "codec": "aac", "channels": 2, "bitrateBps": 192000 }],
+        "textSubtitleIndexes": []
+      },
+      "settings": { "codec": "Hevc", "encoder": "Auto", "quality": 34, "maxShortSide": 1080, "maxFps": 0, "audioKbps": 128, "targetSizeMb": 0, "extraArgs": "" },
+      "trim": null,
+      "crop": null,
+      "expectedArgs": [
+        "-hide_banner", "-nostdin", "-y", "-loglevel", "error", "-progress", "pipe:1", "-nostats",
+        "-i", "in.mp4",
+        "-map", "0:0", "-map", "0:1", "-map_metadata", "0", "-map_chapters", "0",
+        "-vf", "scale=1920:1080:flags=lanczos,format=yuv420p",
+        "-c:v", "libx265", "-preset", "medium", "-x265-params", "log-level=error:pools=8", "-crf", "27", "-tag:v", "hvc1",
+        "-c:a:0", "aac", "-b:a:0", "128k",
+        "-movflags", "+faststart", "-max_muxing_queue_size", "4096",
+        "-f", "mp4", "out.mp4"
+      ]
+    },
+    {
+      "name": "balanced_nvenc_4k60",
+      "input": "in.mp4",
+      "output": "out.mp4",
+      "encoder": "Nvenc",
+      "cpuThreads": 8,
+      "targetScale": 1.0,
+      "media": {
+        "durationSeconds": 60.0,
+        "formatName": "mov,mp4",
+        "video": { "index": 0, "width": 3840, "height": 2160, "fps": 60.0, "pixFmt": "yuv420p" },
+        "audio": [{ "index": 1, "codec": "aac", "channels": 2, "bitrateBps": 192000 }],
+        "textSubtitleIndexes": []
+      },
+      "settings": { "codec": "Hevc", "encoder": "Auto", "quality": 34, "maxShortSide": 1080, "maxFps": 0, "audioKbps": 128, "targetSizeMb": 0, "extraArgs": "" },
+      "trim": null,
+      "crop": null,
+      "expectedArgs": [
+        "-hide_banner", "-nostdin", "-y", "-loglevel", "error", "-progress", "pipe:1", "-nostats",
+        "-hwaccel", "cuda", "-i", "in.mp4",
+        "-map", "0:0", "-map", "0:1", "-map_metadata", "0", "-map_chapters", "0",
+        "-vf", "scale=1920:1080:flags=lanczos,format=yuv420p",
+        "-c:v", "hevc_nvenc", "-preset", "p5", "-tune", "hq", "-rc", "vbr", "-cq", "34", "-b:v", "0",
+        "-rc-lookahead", "32", "-spatial-aq", "1", "-temporal-aq", "1", "-bf", "3", "-b_ref_mode", "middle", "-split_encode_mode", "2", "-tag:v", "hvc1",
+        "-c:a:0", "aac", "-b:a:0", "128k",
+        "-movflags", "+faststart", "-max_muxing_queue_size", "4096",
+        "-f", "mp4", "out.mp4"
+      ]
+    },
+    {
+      "name": "hdr_rotated_h264_cpu_tonemaps_and_copies_aac",
+      "input": "phone.mov",
+      "output": "phone_compressed.mp4",
+      "encoder": "Cpu",
+      "cpuThreads": 4,
+      "targetScale": 1.0,
+      "media": {
+        "durationSeconds": 30.0,
+        "formatName": "mov,mp4",
+        "video": { "index": 0, "width": 3840, "height": 2160, "rotation": -90, "fps": 60.0, "pixFmt": "yuv420p10le", "colorTransfer": "smpte2084" },
+        "audio": [{ "index": 1, "codec": "aac", "channels": 2, "bitrateBps": 128000 }],
+        "textSubtitleIndexes": []
+      },
+      "settings": { "codec": "H264", "encoder": "Cpu", "quality": 32, "maxShortSide": 0, "maxFps": 0, "audioKbps": 128, "targetSizeMb": 0, "extraArgs": "" },
+      "trim": null,
+      "crop": null,
+      "expectedArgs": [
+        "-hide_banner", "-nostdin", "-y", "-loglevel", "error", "-progress", "pipe:1", "-nostats",
+        "-i", "phone.mov",
+        "-map", "0:0", "-map", "0:1", "-map_metadata", "0", "-map_chapters", "0",
+        "-vf", "zscale=t=linear:npl=100,format=gbrpf32le,zscale=p=bt709,tonemap=tonemap=hable:desat=0,zscale=t=bt709:m=bt709:r=tv,format=yuv420p",
+        "-c:v", "libx264", "-preset", "medium", "-threads", "4", "-crf", "26",
+        "-c:a:0", "copy",
+        "-movflags", "+faststart", "-max_muxing_queue_size", "4096",
+        "-f", "mp4", "phone_compressed.mp4"
+      ]
+    },
+    {
+      "name": "hdr_rotated_hevc_cpu_keeps_10bit_and_scales_portrait",
+      "input": "phone.mov",
+      "output": "phone_compressed.mp4",
+      "encoder": "Cpu",
+      "cpuThreads": 4,
+      "targetScale": 1.0,
+      "media": {
+        "durationSeconds": 30.0,
+        "formatName": "mov,mp4",
+        "video": { "index": 0, "width": 3840, "height": 2160, "rotation": -90, "fps": 60.0, "pixFmt": "yuv420p10le", "colorTransfer": "smpte2084" },
+        "audio": [{ "index": 1, "codec": "aac", "channels": 2, "bitrateBps": 128000 }],
+        "textSubtitleIndexes": []
+      },
+      "settings": { "codec": "Hevc", "encoder": "Cpu", "quality": 34, "maxShortSide": 1080, "maxFps": 0, "audioKbps": 128, "targetSizeMb": 0, "extraArgs": "" },
+      "trim": null,
+      "crop": null,
+      "expectedArgs": [
+        "-hide_banner", "-nostdin", "-y", "-loglevel", "error", "-progress", "pipe:1", "-nostats",
+        "-i", "phone.mov",
+        "-map", "0:0", "-map", "0:1", "-map_metadata", "0", "-map_chapters", "0",
+        "-vf", "scale=1080:1920:flags=lanczos,format=yuv420p10le",
+        "-c:v", "libx265", "-preset", "medium", "-x265-params", "log-level=error:pools=4", "-crf", "27", "-tag:v", "hvc1",
+        "-c:a:0", "copy",
+        "-movflags", "+faststart", "-max_muxing_queue_size", "4096",
+        "-f", "mp4", "phone_compressed.mp4"
+      ]
+    },
+    {
+      "name": "fit_under_10mb_discord_steps_down_fps_and_resolution",
+      "input": "clip.mp4",
+      "output": "clip_compressed.mp4",
+      "encoder": "Cpu",
+      "cpuThreads": 4,
+      "targetScale": 1.0,
+      "media": {
+        "durationSeconds": 120.0,
+        "formatName": "mov,mp4",
+        "video": { "index": 0, "width": 1920, "height": 1080, "fps": 60.0, "pixFmt": "yuv420p" },
+        "audio": [
+          { "index": 1, "codec": "aac", "channels": 2, "bitrateBps": 192000 },
+          { "index": 2, "codec": "aac", "channels": 2, "bitrateBps": 192000 }
+        ],
+        "textSubtitleIndexes": []
+      },
+      "settings": { "codec": "H264", "encoder": "Cpu", "quality": 32, "maxShortSide": 1080, "maxFps": 0, "audioKbps": 128, "targetSizeMb": 10, "extraArgs": "" },
+      "trim": null,
+      "crop": null,
+      "expectedArgs": [
+        "-hide_banner", "-nostdin", "-y", "-loglevel", "error", "-progress", "pipe:1", "-nostats",
+        "-i", "clip.mp4",
+        "-map", "0:0", "-map", "0:1", "-map_metadata", "0", "-map_chapters", "0",
+        "-vf", "fps=30,scale=854:480:flags=lanczos,format=yuv420p",
+        "-c:v", "libx264", "-preset", "medium", "-threads", "4", "-b:v", "507k", "-maxrate", "760k", "-bufsize", "1014k",
+        "-c:a:0", "aac", "-b:a:0", "126k",
+        "-movflags", "+faststart", "-max_muxing_queue_size", "4096",
+        "-f", "mp4", "clip_compressed.mp4"
+      ]
+    },
+    {
+      "name": "trim_indexed_mp4_drops_subs_and_reencodes_audio",
+      "input": "in.mp4",
+      "output": "in_trimmed.mp4",
+      "encoder": "Cpu",
+      "cpuThreads": 4,
+      "targetScale": 1.0,
+      "media": {
+        "durationSeconds": 30.0,
+        "formatName": "mov,mp4",
+        "video": { "index": 0, "width": 1920, "height": 1080, "fps": 30.0, "pixFmt": "yuv420p" },
+        "audio": [{ "index": 1, "codec": "aac", "channels": 2, "bitrateBps": 128000 }],
+        "textSubtitleIndexes": [2]
+      },
+      "settings": { "codec": "Hevc", "encoder": "Cpu", "quality": 34, "maxShortSide": 1080, "maxFps": 0, "audioKbps": 128, "targetSizeMb": 0, "extraArgs": "" },
+      "trim": { "start": 1.5, "end": 6.25 },
+      "crop": null,
+      "expectedArgs": [
+        "-hide_banner", "-nostdin", "-y", "-loglevel", "error", "-progress", "pipe:1", "-nostats",
+        "-ss", "1.5", "-t", "4.75", "-i", "in.mp4",
+        "-map", "0:0", "-map", "0:1", "-map_metadata", "0", "-map_chapters", "-1",
+        "-vf", "trim=end=4.75,format=yuv420p",
+        "-c:v", "libx265", "-preset", "medium", "-x265-params", "log-level=error:pools=4", "-crf", "27", "-tag:v", "hvc1",
+        "-c:a:0", "aac", "-b:a:0", "128k",
+        "-movflags", "+faststart", "-max_muxing_queue_size", "4096",
+        "-f", "mp4", "in_trimmed.mp4"
+      ]
+    },
+    {
+      "name": "trim_unindexed_mpegts_adds_10s_runup",
+      "input": "stream.ts",
+      "output": "stream_trimmed.mp4",
+      "encoder": "Cpu",
+      "cpuThreads": 4,
+      "targetScale": 1.0,
+      "media": {
+        "durationSeconds": 60.0,
+        "formatName": "mpegts",
+        "video": { "index": 0, "width": 1920, "height": 1080, "fps": 30.0, "pixFmt": "yuv420p" },
+        "audio": [{ "index": 1, "codec": "aac", "channels": 2, "bitrateBps": 128000 }],
+        "textSubtitleIndexes": []
+      },
+      "settings": { "codec": "Hevc", "encoder": "Cpu", "quality": 34, "maxShortSide": 1080, "maxFps": 0, "audioKbps": 128, "targetSizeMb": 0, "extraArgs": "" },
+      "trim": { "start": 25.0, "end": 30.5 },
+      "crop": null,
+      "expectedArgs": [
+        "-hide_banner", "-nostdin", "-y", "-loglevel", "error", "-progress", "pipe:1", "-nostats",
+        "-ss", "15", "-t", "15.5", "-i", "stream.ts", "-ss", "10",
+        "-map", "0:0", "-map", "0:1", "-map_metadata", "0", "-map_chapters", "-1",
+        "-vf", "trim=end=15.5,format=yuv420p",
+        "-c:v", "libx265", "-preset", "medium", "-x265-params", "log-level=error:pools=4", "-crf", "27", "-tag:v", "hvc1",
+        "-c:a:0", "aac", "-b:a:0", "128k",
+        "-movflags", "+faststart", "-max_muxing_queue_size", "4096",
+        "-f", "mp4", "stream_trimmed.mp4"
+      ]
+    },
+    {
+      "name": "crop_only_4k_to_1080p_keeps_subtitles_and_avoids_scaling",
+      "input": "in.mkv",
+      "output": "in_cropped.mp4",
+      "encoder": "Cpu",
+      "cpuThreads": 4,
+      "targetScale": 1.0,
+      "media": {
+        "durationSeconds": 30.0,
+        "formatName": "matroska,webm",
+        "video": { "index": 0, "width": 3840, "height": 2160, "fps": 30.0, "pixFmt": "yuv420p" },
+        "audio": [{ "index": 1, "codec": "aac", "channels": 2, "bitrateBps": 128000 }],
+        "textSubtitleIndexes": [2]
+      },
+      "settings": { "codec": "Hevc", "encoder": "Cpu", "quality": 34, "maxShortSide": 1080, "maxFps": 0, "audioKbps": 128, "targetSizeMb": 0, "extraArgs": "" },
+      "trim": null,
+      "crop": { "left": 0.25, "top": 0.25, "right": 0.75, "bottom": 0.75 },
+      "expectedArgs": [
+        "-hide_banner", "-nostdin", "-y", "-loglevel", "error", "-progress", "pipe:1", "-nostats",
+        "-i", "in.mkv",
+        "-map", "0:0", "-map", "0:1", "-map", "0:2", "-map_metadata", "0", "-map_chapters", "0",
+        "-vf", "crop=1920:1080:960:540,format=yuv420p",
+        "-c:v", "libx265", "-preset", "medium", "-x265-params", "log-level=error:pools=4", "-crf", "27", "-tag:v", "hvc1",
+        "-c:a:0", "copy",
+        "-c:s", "mov_text",
+        "-movflags", "+faststart", "-max_muxing_queue_size", "4096",
+        "-f", "mp4", "in_cropped.mp4"
+      ]
+    },
+    {
+      "name": "av1_maximum_no_audio_with_extra_args",
+      "input": "in.mp4",
+      "output": "out.mp4",
+      "encoder": "Cpu",
+      "cpuThreads": 6,
+      "targetScale": 1.0,
+      "media": {
+        "durationSeconds": 20.0,
+        "formatName": "mov,mp4",
+        "video": { "index": 0, "width": 1920, "height": 1080, "fps": 60.0, "pixFmt": "yuv420p" },
+        "audio": [{ "index": 1, "codec": "aac", "channels": 2, "bitrateBps": 128000 }],
+        "textSubtitleIndexes": []
+      },
+      "settings": { "codec": "Av1", "encoder": "Cpu", "quality": 44, "maxShortSide": 720, "maxFps": 30, "audioKbps": -1, "targetSizeMb": 0, "extraArgs": "-metadata \"comment=hello world\"" },
+      "trim": null,
+      "crop": null,
+      "expectedArgs": [
+        "-hide_banner", "-nostdin", "-y", "-loglevel", "error", "-progress", "pipe:1", "-nostats",
+        "-i", "in.mp4",
+        "-map", "0:0", "-map_metadata", "0", "-map_chapters", "0",
+        "-vf", "fps=30,scale=1280:720:flags=lanczos,format=yuv420p",
+        "-c:v", "libsvtav1", "-preset", "6", "-svtav1-params", "lp=6", "-crf", "47",
+        "-an",
+        "-movflags", "+faststart", "-max_muxing_queue_size", "4096",
+        "-metadata", "comment=hello world",
+        "-f", "mp4", "out.mp4"
+      ]
+    }
+  ],
+  "cropArea": [
+    { "left": 0.0, "top": 0.0, "right": 1.0, "bottom": 1.0, "width": 1920, "height": 1080, "expected": null, "share": 1.0 },
+    { "left": 0.25, "top": 0.25, "right": 0.75, "bottom": 0.75, "width": 1920, "height": 1080, "expected": { "x": 480, "y": 270, "width": 960, "height": 540 }, "share": 0.25 },
+    { "left": 0.1, "top": 0.1, "right": 1.0, "bottom": 1.0, "width": 1921, "height": 1081, "expected": { "x": 192, "y": 108, "width": 1728, "height": 972 }, "share": 0.8088294284747046 },
+    { "left": 0.0, "top": 0.0, "right": 1.0, "bottom": 1.0, "width": 1921, "height": 1081, "expected": null, "share": 1.0 }
+  ],
+  "trimRange": [
+    { "start": 1.2345, "end": 5.6784, "clampTo": 10.0, "expectedStart": 1.235, "expectedEnd": 5.678, "expectedLength": 4.443, "clampedEnd": 5.678, "formattedStart": "1.235" },
+    { "start": 2.0, "end": 12.0, "clampTo": 8.5, "expectedStart": 2.0, "expectedEnd": 12.0, "expectedLength": 10.0, "clampedEnd": 8.5, "formattedStart": "2" },
+    { "start": 9.0, "end": 12.0, "clampTo": 8.5, "expectedStart": 9.0, "expectedEnd": 12.0, "expectedLength": 3.0, "clampedEnd": null, "formattedStart": "9" }
+  ],
+  "trimSelection": {
+    "duration": 10.0,
+    "fps": 30.0,
+    "initialMinLength": 0.1,
+    "nudgeStartPlusOne": 0.033,
+    "moveEndTo5ThenPreview": 4.966,
+    "frameShownAt1s30fps": 1.0,
+    "moveStartOntoShownAt1s": 1.0,
+    "moveEndOntoShownAt2s": 2.016,
+    "tailPreservedFileSeconds": 10.35
+  },
+  "seeking": [
+    { "formatName": "mov,mp4", "seconds": 25.0, "expected": 0.0 },
+    { "formatName": "mpegts", "seconds": 25.0, "expected": 10.0 },
+    { "formatName": "mpegts", "seconds": 4.5, "expected": 4.5 },
+    { "formatName": "mpegts", "seconds": 0.0, "expected": 0.0 }
+  ],
+  "format": {
+    "size": [
+      { "bytes": 512000, "expected": "500 KB" },
+      { "bytes": 1572864, "expected": "1.5 MB" },
+      { "bytes": 12582912, "expected": "12 MB" },
+      { "bytes": 1610612736, "expected": "1.5 GB" }
+    ],
+    "clock": [
+      { "seconds": 0, "expected": "0:00" },
+      { "seconds": 65, "expected": "1:05" },
+      { "seconds": 3661, "expected": "1:01:01" }
+    ],
+    "timecode": [
+      { "seconds": 0.0, "decimals": 3, "expected": "0:00.000" },
+      { "seconds": 65.4321, "decimals": 3, "expected": "1:05.432" },
+      { "seconds": 3661.5, "decimals": 1, "expected": "1:01:01.5" }
+    ],
+    "parseTimecode": [
+      { "text": "12.5", "ok": true, "seconds": 12.5 },
+      { "text": "1:05.250", "ok": true, "seconds": 65.25 },
+      { "text": "1:02:03,5", "ok": true, "seconds": 3723.5 },
+      { "text": "1:60", "ok": false, "seconds": 0.0 },
+      { "text": "nope", "ok": false, "seconds": 0.0 },
+      { "text": "", "ok": false, "seconds": 0.0 }
+    ],
+    "savings": [
+      { "before": 104857600, "after": 15728640, "expected": "100 MB → 15 MB · 85% smaller" }
+    ]
+  },
+  "progressParser": {
+    "lines": [
+      "out_time_us=15000000",
+      "speed=2.5x",
+      "progress=continue",
+      "out_time_us=60000000",
+      "speed=3.0x",
+      "progress=end"
+    ],
+    "durationSeconds": 60.0,
+    "expected": [
+      { "seconds": 15.0, "speed": 2.5, "percent": 25.0, "remainingSeconds": 18.0 },
+      { "seconds": 60.0, "speed": 3.0, "percent": 100.0, "remainingSeconds": 0.0 }
+    ]
+  },
+  "cliArgs": [
+    {
+      "argv": ["--level", "maximum", "a.mp4", "b.mov"],
+      "mode": "Run",
+      "quiet": false,
+      "level": "Maximum",
+      "presetId": null,
+      "trim": false,
+      "files": ["a.mp4", "b.mov"],
+      "message": "level=Maximum\npreset=\na.mp4\nb.mov"
+    },
+    {
+      "argv": ["--trim", "clip.mkv"],
+      "mode": "Run",
+      "quiet": false,
+      "level": null,
+      "presetId": null,
+      "trim": true,
+      "files": ["clip.mkv"],
+      "message": "level=\npreset=\ntrim=clip.mkv"
+    },
+    {
+      "argv": ["--preset", "abc12345", "clip.mp4"],
+      "mode": "Run",
+      "quiet": false,
+      "level": null,
+      "presetId": "abc12345",
+      "trim": false,
+      "files": ["clip.mp4"],
+      "message": "level=\npreset=abc12345\nclip.mp4"
+    },
+    {
+      "argv": ["--install", "--quiet"],
+      "mode": "Install",
+      "quiet": true,
+      "level": null,
+      "presetId": null,
+      "trim": false,
+      "files": [],
+      "message": "level=\npreset="
+    }
+  ],
+  "windowSizing": [
+    { "saved": 0.0, "min": 480.0, "screen": 1920.0, "expected": null },
+    { "saved": 300.0, "min": 480.0, "screen": 1920.0, "expected": 480.0 },
+    { "saved": 800.0, "min": 480.0, "screen": 1920.0, "expected": 800.0 },
+    { "saved": 2500.0, "min": 480.0, "screen": 1920.0, "expected": 1920.0 }
+  ],
+  "frameGrabberArgs": [
+    {
+      "name": "exact_sdr_lean",
+      "input": "in.mp4",
+      "streamIndex": 0,
+      "seconds": 5.25,
+      "height": 540,
+      "exact": true,
+      "toneMap": false,
+      "lean": true,
+      "runUp": 0.0,
+      "expectedArgs": [
+        "-hide_banner", "-nostdin", "-loglevel", "error",
+        "-probesize", "2M", "-analyzeduration", "200000",
+        "-ss", "5.25", "-i", "in.mp4",
+        "-map", "0:0", "-an", "-sn", "-dn",
+        "-frames:v", "1", "-vf", "scale='max(2,round(oh*dar/2)*2)':'min(540,ih)',setsar=1,format=bgr24",
+        "-f", "image2pipe", "-c:v", "bmp", "-"
+      ]
+    },
+    {
+      "name": "quick_keyframe",
+      "input": "in.mp4",
+      "streamIndex": 0,
+      "seconds": 12.0,
+      "height": 270,
+      "exact": false,
+      "toneMap": false,
+      "lean": true,
+      "runUp": 10.0,
+      "expectedArgs": [
+        "-hide_banner", "-nostdin", "-loglevel", "error",
+        "-probesize", "2M", "-analyzeduration", "200000",
+        "-skip_frame", "nokey", "-noaccurate_seek",
+        "-ss", "12", "-i", "in.mp4",
+        "-map", "0:0", "-an", "-sn", "-dn",
+        "-fps_mode", "passthrough",
+        "-frames:v", "1", "-vf", "scale='max(2,round(oh*dar/2)*2)':'min(270,ih)',setsar=1,format=bgr24",
+        "-f", "image2pipe", "-c:v", "bmp", "-"
+      ]
+    }
+  ],
+  "partPlayer": {
+    "rateFor": [
+      { "fps": 120.0, "expected": 60.0 },
+      { "fps": 29.97, "expected": 29.97 },
+      { "fps": 12.0, "expected": 30.0 },
+      { "fps": 0.0, "expected": 30.0 }
+    ]
+  },
+  "shouldTryHarder": [
+    { "codec": "Hevc", "quality": 34, "targetSizeMb": 0, "inputBytes": 1000, "outputBytes": 920, "expected": true },
+    { "codec": "Hevc", "quality": 34, "targetSizeMb": 0, "inputBytes": 1000, "outputBytes": 850, "expected": false },
+    { "codec": "Hevc", "quality": 30, "targetSizeMb": 0, "inputBytes": 1000, "outputBytes": 950, "expected": false },
+    { "codec": "Hevc", "quality": 34, "targetSizeMb": 10, "inputBytes": 1000, "outputBytes": 950, "expected": false }
+  ]
+}

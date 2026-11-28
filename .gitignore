@@ -2,6 +2,9 @@
 bin/
 obj/
 dist/
+macos/.build/
+macos/dist/
+linux/target/
 
 # Test results
 TestResults/

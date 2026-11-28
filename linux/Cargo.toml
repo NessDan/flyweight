@@ -1,0 +1,18 @@
+[package]
+name = "flyweight"
+version = "1.1.0"
+edition = "2021"
+description = "Heavyweight videos. Flyweight files. A tiny native video compressor for Linux."
+
+[dependencies]
+gtk4 = { version = "0.9", features = ["v4_10"] }
+libc = "0.2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
