@@ -1,6 +1,9 @@
 import Foundation
 import Darwin
 
+@_silgen_name("flock")
+private func posixFlock(_ fd: Int32, _ operation: Int32) -> Int32
+
 /// Keeps one window running via a per-user lock file + Unix domain socket.
 public final class SingleInstance {
     private let id: String
@@ -34,7 +37,7 @@ public final class SingleInstance {
         let path = Self.lockPath(id: id)
         let fd = Darwin.open(path, O_CREAT | O_RDWR, 0o600)
         guard fd >= 0 else { return false }
-        if Darwin.flock(fd, LOCK_EX | LOCK_NB) == 0 {
+        if posixFlock(fd, LOCK_EX | LOCK_NB) == 0 {
             lockFd = fd
             return true
         }
@@ -168,7 +171,7 @@ public final class SingleInstance {
             Darwin.unlink(Self.socketPath(id: id))
         }
         if lfd >= 0 {
-            Darwin.flock(lfd, LOCK_UN)
+            _ = posixFlock(lfd, LOCK_UN)
             Darwin.close(lfd)
         }
     }

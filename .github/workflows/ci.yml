@@ -20,17 +20,19 @@ jobs:
         run: dotnet test tests/Flyweight.Tests/Flyweight.Tests.csproj --filter "FullyQualifiedName~ContractSpecTests" --nologo
       - name: Build release exe
         run: dotnet build src/Flyweight/Flyweight.csproj -c Release --nologo
-      - name: Check size budget
+      - name: Package and check size budget
         shell: pwsh
         run: |
-          $size = (Get-Item src/Flyweight/bin/Release/net48/Flyweight.exe).Length
+          New-Item -ItemType Directory -Force dist | Out-Null
+          Copy-Item src/Flyweight/bin/Release/net48/Flyweight.exe dist/FlyweightSetup.exe -Force
+          $size = (Get-Item dist/FlyweightSetup.exe).Length
           $kb = [math]::Round($size / 1KB)
-          Write-Host "Windows Flyweight.exe: $kb KB ($size bytes)"
+          Write-Host "Windows FlyweightSetup.exe: $kb KB ($size bytes)"
           if ($kb -ge 300) { throw "Exceeded 300 KB size budget ($kb KB)" }
       - uses: actions/upload-artifact@v4
         with:
           name: flyweight-windows
-          path: src/Flyweight/bin/Release/net48/Flyweight.exe
+          path: dist/FlyweightSetup.exe
 
   macos:
     name: macOS (Swift + AppKit)
@@ -42,16 +44,16 @@ jobs:
       - name: Run Swift contract and engine tests
         working-directory: macos
         run: swift test
-      - name: Build Flyweight.app bundle
+      - name: Build Flyweight.app bundle and archive
         working-directory: macos
-        run: bash ./scripts/bundle.sh
-      - name: Report binary size
         run: |
-          ls -lh macos/dist/Flyweight.app/Contents/MacOS/Flyweight
+          bash ./scripts/bundle.sh
+          ditto -c -k --sequesterRsrc --keepParent dist/Flyweight.app dist/Flyweight-macOS.zip
+          ls -lh dist/Flyweight.app/Contents/MacOS/Flyweight dist/Flyweight-macOS.zip
       - uses: actions/upload-artifact@v4
         with:
           name: flyweight-macos
-          path: macos/dist/Flyweight.app
+          path: macos/dist/Flyweight-macOS.zip
 
   linux:
     name: Linux (Rust + GTK4)
@@ -65,12 +67,15 @@ jobs:
       - name: Run Rust contract and engine tests
         working-directory: linux
         run: cargo test
-      - name: Build release binary
+      - name: Build release binary and archive
         working-directory: linux
-        run: cargo build --release
-      - name: Report binary size
-        run: ls -lh linux/target/release/flyweight
+        run: |
+          cargo build --release
+          mkdir -p dist
+          cp target/release/flyweight dist/flyweight
+          tar -czf dist/flyweight-linux-x86_64.tar.gz -C dist flyweight
+          ls -lh dist/flyweight dist/flyweight-linux-x86_64.tar.gz
       - uses: actions/upload-artifact@v4
         with:
           name: flyweight-linux
-          path: linux/target/release/flyweight
+          path: linux/dist/flyweight-linux-x86_64.tar.gz

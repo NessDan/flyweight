@@ -96,7 +96,7 @@ impl TrimStripWidget {
         let moved_upd = Rc::clone(&on_moved);
         drag.connect_drag_update(move |_, dx, _| {
             let w = area_upd.width() as f64;
-            let mut st = st_upd.borrow_mut();
+            let st = st_upd.borrow();
             if st.pressed_at.is_some() || !st.dragging {
                 return;
             }

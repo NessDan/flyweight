@@ -295,7 +295,8 @@ impl PartPlayer {
         if let Some(pid) = run.sounds_pid.lock().unwrap().take() {
             kill_pid(pid);
         }
-        if let Some(snd) = run.sound.lock().unwrap().take() {
+        let snd = run.sound.lock().unwrap().take();
+        if let Some(snd) = snd {
             snd.close();
         }
     }

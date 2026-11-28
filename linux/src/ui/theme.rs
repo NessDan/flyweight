@@ -1,5 +1,4 @@
 use gtk4::gdk;
-use gtk4::prelude::*;
 
 /// Palette RGB tuples (0..1) used by Cairo custom drawing (TrimStrip & CropBox).
 #[derive(Debug, Clone, Copy)]
@@ -54,7 +53,8 @@ pub fn install_css() {
     let dark = system_uses_dark_mode();
     let css = if dark { DARK_VARS } else { LIGHT_VARS }.to_string() + SHARED_CSS;
     let provider = gtk4::CssProvider::new();
-    provider.load_from_string(&css);
+    #[allow(deprecated)]
+    provider.load_from_data(&css);
     if let Some(display) = gdk::Display::default() {
         gtk4::style_context_add_provider_for_display(
             &display,

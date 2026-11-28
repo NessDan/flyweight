@@ -959,7 +959,8 @@ impl TrimUi {
     fn load_strip(&self) {
         let (grabber, cancel, duration) = {
             let st = self.state.borrow();
-            (st.grabber.clone(), st.closing.clone(), st.selection.borrow().duration)
+            let res = (st.grabber.clone(), st.closing.clone(), st.selection.borrow().duration);
+            res
         };
         let tx = self.tx.clone();
         thread::spawn(move || {

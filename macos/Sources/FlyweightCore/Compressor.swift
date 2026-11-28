@@ -207,8 +207,8 @@ public final class Compressor {
                 return CompressionResult(
                     outcome: .alreadySmall,
                     inputBytes: inputBytes,
-                    encoderUsed: encoder,
-                    message: "Already well compressed, so the original was left as is"
+                    message: "Already well compressed, so the original was left as is",
+                    encoderUsed: encoder
                 )
             }
 

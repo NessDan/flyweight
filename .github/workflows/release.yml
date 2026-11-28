@@ -1,0 +1,115 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag to build and attach assets to (e.g. v1.2.0)'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    name: Build Windows
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Run contract tests
+        run: dotnet test tests/Flyweight.Tests/Flyweight.Tests.csproj --filter "FullyQualifiedName~ContractSpecTests" --nologo
+      - name: Build FlyweightSetup.exe
+        shell: pwsh
+        run: |
+          dotnet build src/Flyweight/Flyweight.csproj -c Release --nologo
+          New-Item -ItemType Directory -Force dist | Out-Null
+          Copy-Item src/Flyweight/bin/Release/net48/Flyweight.exe dist/FlyweightSetup.exe -Force
+          $kb = [math]::Round((Get-Item dist/FlyweightSetup.exe).Length / 1KB)
+          Write-Host "FlyweightSetup.exe: $kb KB"
+          if ($kb -ge 300) { throw "Exceeded 300 KB size budget ($kb KB)" }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-windows
+          path: dist/FlyweightSetup.exe
+
+  macos:
+    name: Build macOS
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install ffmpeg
+        run: brew install ffmpeg
+      - name: Run Swift tests
+        working-directory: macos
+        run: swift test
+      - name: Package Flyweight-macOS.zip
+        working-directory: macos
+        run: |
+          bash ./scripts/bundle.sh
+          ditto -c -k --sequesterRsrc --keepParent dist/Flyweight.app dist/Flyweight-macOS.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-macos
+          path: macos/dist/Flyweight-macOS.zip
+
+  linux:
+    name: Build Linux
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install GTK4 headers and ffmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgtk-4-dev pkg-config ffmpeg
+      - name: Run Rust tests
+        working-directory: linux
+        run: cargo test
+      - name: Package flyweight-linux-x86_64.tar.gz
+        working-directory: linux
+        run: |
+          cargo build --release
+          mkdir -p dist
+          cp target/release/flyweight dist/flyweight
+          tar -czf dist/flyweight-linux-x86_64.tar.gz -C dist flyweight
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-linux
+          path: linux/dist/flyweight-linux-x86_64.tar.gz
+
+  publish:
+    name: Publish GitHub Release
+    needs: [windows, macos, linux]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+      - name: Compute SHA-256 checksums and upload release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG_NAME: ${{ inputs.tag || github.ref_name }}
+        run: |
+          cd release-assets
+          sha256sum FlyweightSetup.exe Flyweight-macOS.zip flyweight-linux-x86_64.tar.gz > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+          PRERELEASE_FLAG=""
+          if [[ "$TAG_NAME" == *-* ]]; then
+            PRERELEASE_FLAG="--prerelease"
+          fi
+          if gh release view "$TAG_NAME" >/dev/null 2>&1; then
+            gh release upload "$TAG_NAME" FlyweightSetup.exe Flyweight-macOS.zip flyweight-linux-x86_64.tar.gz SHA256SUMS.txt --clobber
+          else
+            gh release create "$TAG_NAME" \
+              FlyweightSetup.exe Flyweight-macOS.zip flyweight-linux-x86_64.tar.gz SHA256SUMS.txt \
+              --title "Flyweight $TAG_NAME" \
+              --generate-notes \
+              $PRERELEASE_FLAG
+          fi
