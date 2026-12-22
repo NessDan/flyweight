@@ -43,7 +43,7 @@ Check 'Apps & features entry' ($entry.DisplayName -eq 'Flyweight') "$($entry.Dis
 "`n=== right-click menu, read through the real shell ==="
 $menu = @(Get-MenuEntries $clip)
 $menu | ForEach-Object { "   $_" }
-Check 'three levels with the right labels' ((($menu | Select-Object -First 3) -join '|') -eq 'Light (full resolution)|Balanced (up to 1080p)|Maximum (720p, 30 fps)')
+Check 'three levels with the right labels' ($menu.Count -ge 4 -and $menu[0] -like 'Light (*)' -and $menu[1] -like 'Balanced (*)' -and $menu[2] -like 'Maximum (*)') ($menu -join ' | ')
 $typeScriptFile = Join-Path $work 'code.ts'; Set-Content -LiteralPath $typeScriptFile 'export {}'
 Check '.ts files get no menu' (@(Get-MenuEntries $typeScriptFile).Count -eq 0)
 Check 'no leftovers under the old name' (-not (Test-Path 'HKCU:\Software\Classes\VideoCompressor.Menu'))

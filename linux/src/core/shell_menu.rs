@@ -1,4 +1,5 @@
-use crate::core::models::CustomPreset;
+use crate::core::app_settings::AppSettings;
+use crate::core::models::{CustomPreset, LevelId, LevelText, Presets};
 use std::fs;
 use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
@@ -25,15 +26,30 @@ impl ShellMenu {
 
     pub fn install(exe_path: &str, custom_presets: &[CustomPreset], data_home: &Path) -> std::io::Result<()> {
         Self::write_desktop_launcher(exe_path, data_home)?;
-        Self::write_dolphin_menu(exe_path, custom_presets, data_home)?;
-        Self::write_nautilus_scripts(exe_path, custom_presets, data_home)?;
+        Self::write_dolphin_menu(exe_path, custom_presets, None, data_home)?;
+        Self::write_nautilus_scripts(exe_path, custom_presets, None, data_home)?;
+        Ok(())
+    }
+
+    pub fn install_with_settings(exe_path: &str, settings: &AppSettings, data_home: &Path) -> std::io::Result<()> {
+        Self::write_desktop_launcher(exe_path, data_home)?;
+        Self::write_dolphin_menu(exe_path, &settings.custom_presets, Some(settings), data_home)?;
+        Self::write_nautilus_scripts(exe_path, &settings.custom_presets, Some(settings), data_home)?;
+        Ok(())
+    }
+
+    pub fn update_menu(exe_path: &str, settings: &AppSettings, data_home: &Path) -> std::io::Result<()> {
+        if Self::is_installed(data_home) {
+            Self::write_dolphin_menu(exe_path, &settings.custom_presets, Some(settings), data_home)?;
+            Self::write_nautilus_scripts(exe_path, &settings.custom_presets, Some(settings), data_home)?;
+        }
         Ok(())
     }
 
     pub fn update_custom_presets(exe_path: &str, custom_presets: &[CustomPreset], data_home: &Path) -> std::io::Result<()> {
         if Self::is_installed(data_home) {
-            Self::write_dolphin_menu(exe_path, custom_presets, data_home)?;
-            Self::write_nautilus_scripts(exe_path, custom_presets, data_home)?;
+            Self::write_dolphin_menu(exe_path, custom_presets, None, data_home)?;
+            Self::write_nautilus_scripts(exe_path, custom_presets, None, data_home)?;
         }
         Ok(())
     }
@@ -71,7 +87,20 @@ impl ShellMenu {
         fs::write(dir.join("flyweight.desktop"), content)
     }
 
-    fn write_dolphin_menu(exe_path: &str, custom_presets: &[CustomPreset], data_home: &Path) -> std::io::Result<()> {
+    fn level_label(level: LevelId, settings: Option<&AppSettings>) -> String {
+        let s = match settings {
+            Some(app) => app.get(level),
+            None => Presets::default_for(level),
+        };
+        LevelText::menu_label(level, &s).replace('\n', " ")
+    }
+
+    fn write_dolphin_menu(
+        exe_path: &str,
+        custom_presets: &[CustomPreset],
+        settings: Option<&AppSettings>,
+        data_home: &Path,
+    ) -> std::io::Result<()> {
         let dir = data_home.join("kio/servicemenus");
         fs::create_dir_all(&dir)?;
 
@@ -81,6 +110,10 @@ impl ShellMenu {
         }
         actions.push("trim".to_string());
 
+        let light_name = Self::level_label(LevelId::Light, settings);
+        let balanced_name = Self::level_label(LevelId::Balanced, settings);
+        let maximum_name = Self::level_label(LevelId::Maximum, settings);
+
         let exe = desktop_quote(exe_path);
         let mut out = format!(
             "[Desktop Entry]\n\
@@ -89,13 +122,13 @@ impl ShellMenu {
              X-KDE-Submenu=Compress video\n\
              Actions={};\n\n\
              [Desktop Action light]\n\
-             Name=Light (full resolution)\n\
+             Name={light_name}\n\
              Exec={exe} --level light %F\n\n\
              [Desktop Action balanced]\n\
-             Name=Balanced (up to 1080p)\n\
+             Name={balanced_name}\n\
              Exec={exe} --level balanced %F\n\n\
              [Desktop Action maximum]\n\
-             Name=Maximum (720p, 30 fps)\n\
+             Name={maximum_name}\n\
              Exec={exe} --level maximum %F\n",
             actions.join(";")
         );
@@ -122,7 +155,12 @@ impl ShellMenu {
         Ok(())
     }
 
-    fn write_nautilus_scripts(exe_path: &str, custom_presets: &[CustomPreset], data_home: &Path) -> std::io::Result<()> {
+    fn write_nautilus_scripts(
+        exe_path: &str,
+        custom_presets: &[CustomPreset],
+        settings: Option<&AppSettings>,
+        data_home: &Path,
+    ) -> std::io::Result<()> {
         let dir = data_home.join("nautilus/scripts/Compress video");
         if dir.join(".flyweight-managed").exists() {
             let _ = fs::remove_dir_all(&dir);
@@ -140,9 +178,9 @@ impl ShellMenu {
             fs::set_permissions(&script_path, fs::Permissions::from_mode(0o755))
         };
 
-        write_script("1. Light (full resolution)", "--level light")?;
-        write_script("2. Balanced (up to 1080p)", "--level balanced")?;
-        write_script("3. Maximum (720p, 30 fps)", "--level maximum")?;
+        write_script(&format!("1. {}", Self::level_label(LevelId::Light, settings)), "--level light")?;
+        write_script(&format!("2. {}", Self::level_label(LevelId::Balanced, settings)), "--level balanced")?;
+        write_script(&format!("3. {}", Self::level_label(LevelId::Maximum, settings)), "--level maximum")?;
         for (i, preset) in custom_presets.iter().enumerate() {
             write_script(
                 &format!("4.{:02} {}", i + 1, preset.name),

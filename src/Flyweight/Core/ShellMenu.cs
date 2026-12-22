@@ -17,31 +17,19 @@ namespace Flyweight.Core
         private const string TrimKey = "9_trim";
         private const int SeparatorBefore = 0x20;
 
-        private static readonly (string Key, string Level, string Label)[] Items =
+        private static readonly (string Key, string Cli, LevelId Level)[] Items =
         {
-            ("1_light", "light", "Light (full resolution)"),
-            ("2_balanced", "balanced", "Balanced (up to 1080p)"),
-            ("3_maximum", "maximum", "Maximum (720p, 30 fps)"),
+            ("1_light", "light", LevelId.Light),
+            ("2_balanced", "balanced", LevelId.Balanced),
+            ("3_maximum", "maximum", LevelId.Maximum),
         };
 
         /// <param name="classes">Normally HKCU\Software\Classes, which needs no admin rights.</param>
-        public static void Register(RegistryKey classes, string exePath, IEnumerable<CustomPreset> customPresets = null)
+        public static void Register(RegistryKey classes, string exePath, IEnumerable<CustomPreset> customPresets = null, AppSettings settings = null)
         {
             // Start clean, so an update also removes anything an older version added that's gone now.
             Unregister(classes);
-
-            foreach (var item in Items)
-            {
-                using (var key = classes.CreateSubKey($@"{MenuKey}\shell\{item.Key}"))
-                {
-                    key.SetValue("MUIVerb", item.Label);
-                    key.SetValue("MultiSelectModel", "Player");
-                }
-                using (var command = classes.CreateSubKey($@"{MenuKey}\shell\{item.Key}\command"))
-                {
-                    command.SetValue(null, $"\"{exePath}\" --level {item.Level} \"%1\"");
-                }
-            }
+            WriteLevels(classes, exePath, settings);
 
             // Last in the list, after the custom presets, because it does something different from them.
             using (var key = classes.CreateSubKey($@"{MenuKey}\shell\{TrimKey}"))
@@ -68,6 +56,31 @@ namespace Flyweight.Core
             }
 
             UpdateCustomPresets(classes, exePath, customPresets);
+        }
+
+        /// <summary>Updates the three built-in level labels and all custom presets in the right-click menu.</summary>
+        public static void UpdateMenu(RegistryKey classes, string exePath, AppSettings settings)
+        {
+            WriteLevels(classes, exePath, settings);
+            UpdateCustomPresets(classes, exePath, settings?.CustomPresets);
+        }
+
+        private static void WriteLevels(RegistryKey classes, string exePath, AppSettings settings)
+        {
+            foreach (var item in Items)
+            {
+                var levelSettings = settings == null ? Presets.Default(item.Level) : settings.Get(item.Level);
+                string label = LevelText.MenuLabel(item.Level, levelSettings).Replace("&", "&&");
+                using (var key = classes.CreateSubKey($@"{MenuKey}\shell\{item.Key}"))
+                {
+                    key.SetValue("MUIVerb", label);
+                    key.SetValue("MultiSelectModel", "Player");
+                }
+                using (var command = classes.CreateSubKey($@"{MenuKey}\shell\{item.Key}\command"))
+                {
+                    command.SetValue(null, $"\"{exePath}\" --level {item.Cli} \"%1\"");
+                }
+            }
         }
 
         /// <summary>Rewrites just the custom preset entries, which is quick enough to do as a name is typed.</summary>

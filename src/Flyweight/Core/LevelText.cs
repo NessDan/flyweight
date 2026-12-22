@@ -5,13 +5,67 @@ namespace Flyweight.Core
     /// <summary>How levels are described to the user.</summary>
     public static class LevelText
     {
-        /// <summary>A few words for a custom preset's card.</summary>
+        /// <summary>A few words for a preset's card.</summary>
         public static string Caption(LevelSettings settings)
         {
-            if (settings.TargetSizeMb > 0) return $"Under {settings.TargetSizeMb} MB";
+            bool muted = settings.AudioKbps == LevelSettings.AudioRemove;
+            if (settings.TargetSizeMb > 0)
+            {
+                return muted ? $"Under {settings.TargetSizeMb} MB, no audio" : $"Under {settings.TargetSizeMb} MB";
+            }
 
-            string size = settings.MaxShortSide > 0 ? $"Up to {settings.MaxShortSide}p" : "Full resolution";
-            return settings.MaxFps > 0 ? $"{size}, {settings.MaxFps} fps" : size;
+            bool hasFps = settings.MaxFps > 0;
+            string text = settings.MaxShortSide > 0
+                ? (hasFps || muted ? $"{settings.MaxShortSide}p" : $"Up to {settings.MaxShortSide}p")
+                : "Full resolution";
+            if (hasFps) text += $", {settings.MaxFps} fps";
+            if (muted) text += ", no audio";
+            return text;
+        }
+
+        public static string LevelName(LevelId level)
+        {
+            switch (level)
+            {
+                case LevelId.Light: return "Light";
+                case LevelId.Balanced: return "Balanced";
+                default: return "Maximum";
+            }
+        }
+
+        public static string CardTitle(LevelId level, LevelSettings settings)
+        {
+            string name = LevelName(level);
+            return settings.SameAs(Presets.Default(level)) ? name : name + " · custom";
+        }
+
+        public static string CardCaption(LevelId level, LevelSettings settings)
+        {
+            var def = Presets.Default(level);
+            string caption = Caption(settings);
+            if (settings.SameAs(def) || caption != Caption(def)) return caption;
+
+            var extras = new List<string>();
+            if (settings.Codec != def.Codec) extras.Add(CodecName(settings.Codec));
+            if (settings.Encoder == EncoderChoice.Cpu) extras.Add("processor");
+            if (settings.AudioKbps != def.AudioKbps && settings.AudioKbps != LevelSettings.AudioRemove)
+            {
+                extras.Add(settings.AudioKbps == LevelSettings.AudioKeep ? "original audio" : $"{settings.AudioKbps} kbps audio");
+            }
+            if (settings.Quality != Presets.DefaultQuality(settings.Codec)) extras.Add($"quality {settings.Quality}");
+            if (!string.IsNullOrWhiteSpace(settings.ExtraArgs)) extras.Add("extra options");
+
+            return extras.Count > 0 ? caption + " · " + string.Join(", ", extras) : caption;
+        }
+
+        public static string MenuLabel(LevelId level, LevelSettings settings)
+        {
+            string name = LevelName(level);
+            string caption = CardCaption(level, settings);
+            string detail = char.ToLowerInvariant(caption[0]) + caption.Substring(1);
+            return settings.SameAs(Presets.Default(level))
+                ? $"{name} ({detail})"
+                : $"{name} (custom: {detail})";
         }
 
         public static string Summary(LevelId level, LevelSettings settings)

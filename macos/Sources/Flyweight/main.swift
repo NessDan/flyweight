@@ -8,7 +8,7 @@ let exePath = Bundle.main.executablePath ?? CommandLine.arguments[0]
 if cli.mode == .install {
     let settings = AppSettings.load()
     do {
-        try QuickActions.install(appExecutablePath: exePath, customPresets: settings.customPresets)
+        try QuickActions.install(appExecutablePath: exePath, customPresets: settings.customPresets, settings: settings)
         exit(0)
     } catch {
         fputs("Failed to install Quick Actions: \(error.localizedDescription)\n", stderr)

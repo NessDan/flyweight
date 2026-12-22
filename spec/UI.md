@@ -90,12 +90,17 @@ The video preview box is always `#101010` regardless of theme, with translucent 
 - **Invalid drop hint:** `That doesn't look like a video, so nothing was added.`
 
 ### Levels & custom presets
-- 3 built-in cards across a 3-column grid (`8` gap):
-  - **Light** — `Full resolution`
-  - **Balanced** — `Up to 1080p`
-  - **Maximum** — `720p, 30 fps`
-- Custom presets appear underneath in a matching 3-column grid, displaying preset `Name` and `LevelText.Caption(settings)`.
-- Summary line under cards: `LevelText.Summary(...)` for built-in levels, `LevelText.Describe(...)` for custom presets.
+- 3 built-in cards across a 3-column grid (`8` gap), displaying `LevelText.CardTitle(level, settings)` and `LevelText.CardCaption(level, settings)`:
+  - Untouched defaults:
+    - **Light** — `Full resolution`
+    - **Balanced** — `Up to 1080p`
+    - **Maximum** — `720p, 30 fps`
+  - When a built-in level differs from its default:
+    - Title becomes `<Name> · custom` in `Accent` color; tooltip shows `LevelText.Summary(...)`.
+    - Caption updates live to `LevelText.CardCaption(level, settings)` (e.g. `480p, 24 fps, no audio`, or `Up to 1080p · H.264` when only secondary options changed).
+    - Right-click menu label updates via `LevelText.MenuLabel(level, settings)` (e.g. `Maximum (custom: 480p, 24 fps, no audio)`).
+- Custom presets appear underneath in a matching 3-column grid, displaying preset `Name` and `LevelText.Caption(settings)` (including `, no audio` whenever `AudioKbps == AudioRemove`).
+- Summary line under cards: `LevelText.Summary(...)` for built-in levels (primary `Ink` when customized, `InkMuted` when untouched), `LevelText.Describe(...)` (`InkMuted`) for custom presets.
 - Action bar under summary:
   - Left: `Advanced options` disclosure toggle
   - Right: `Reset this level` (only when a built-in level differs from default) OR `Delete this preset` (two-click confirm: `Click again to delete`), followed by `+ New preset`.

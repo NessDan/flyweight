@@ -224,9 +224,52 @@ public enum Presets {
 
 public enum LevelText {
     public static func caption(_ settings: LevelSettings) -> String {
-        if settings.targetSizeMb > 0 { return "Under \(settings.targetSizeMb) MB" }
-        let size = settings.maxShortSide > 0 ? "Up to \(settings.maxShortSide)p" : "Full resolution"
-        return settings.maxFps > 0 ? "\(size), \(settings.maxFps) fps" : size
+        let muted = settings.audioKbps == LevelSettings.audioRemove
+        if settings.targetSizeMb > 0 {
+            return muted ? "Under \(settings.targetSizeMb) MB, no audio" : "Under \(settings.targetSizeMb) MB"
+        }
+        let hasFps = settings.maxFps > 0
+        var text = settings.maxShortSide > 0
+            ? (hasFps || muted ? "\(settings.maxShortSide)p" : "Up to \(settings.maxShortSide)p")
+            : "Full resolution"
+        if hasFps { text += ", \(settings.maxFps) fps" }
+        if muted { text += ", no audio" }
+        return text
+    }
+
+    public static func levelName(_ level: LevelId) -> String {
+        level.displayName
+    }
+
+    public static func cardTitle(_ level: LevelId, _ settings: LevelSettings) -> String {
+        let name = levelName(level)
+        return settings.sameAs(Presets.default(level)) ? name : "\(name) · custom"
+    }
+
+    public static func cardCaption(_ level: LevelId, _ settings: LevelSettings) -> String {
+        let def = Presets.default(level)
+        let cap = caption(settings)
+        if settings.sameAs(def) || cap != caption(def) { return cap }
+
+        var extras: [String] = []
+        if settings.codec != def.codec { extras.append(codecName(settings.codec)) }
+        if settings.encoder == .cpu { extras.append("processor") }
+        if settings.audioKbps != def.audioKbps && settings.audioKbps != LevelSettings.audioRemove {
+            extras.append(settings.audioKbps == LevelSettings.audioKeep ? "original audio" : "\(settings.audioKbps) kbps audio")
+        }
+        if settings.quality != Presets.defaultQuality(settings.codec) { extras.append("quality \(settings.quality)") }
+        if !settings.extraArgs.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { extras.append("extra options") }
+
+        return extras.isEmpty ? cap : "\(cap) · \(extras.joined(separator: ", "))"
+    }
+
+    public static func menuLabel(_ level: LevelId, _ settings: LevelSettings) -> String {
+        let name = levelName(level)
+        let cap = cardCaption(level, settings)
+        let detail = "\(cap.prefix(1).lowercased())\(cap.dropFirst())"
+        return settings.sameAs(Presets.default(level))
+            ? "\(name) (\(detail))"
+            : "\(name) (custom: \(detail))"
     }
 
     public static func summary(_ level: LevelId, _ settings: LevelSettings) -> String {

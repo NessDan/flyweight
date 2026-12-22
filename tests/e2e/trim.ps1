@@ -125,7 +125,7 @@ Section 'right-click style start: the whole window opens on the trim controls, t
     Check 'it is the only window on screen' (@(Get-AppWindows).Count -eq 1) ((Get-AppWindows | ForEach-Object { $_.Current.Name }) -join ' | ')
     Check 'it is the full window, not the corner one' (Test-Resizable $w)
     Check 'it opens keeping the whole video' ((Get-Field $w 'Start time') -eq '0:00.000' -and (Get-Field $w 'End time') -eq '0:12.000') ("{0} to {1}" -f (Get-Field $w 'Start time'), (Get-Field $w 'End time'))
-    Check 'the levels are right there under the trim controls' ([bool](Find-Named $w 'Light: Full resolution') -and [bool](Find-Named $w 'Balanced: Up to 1080p') -and [bool](Find-Named $w 'Maximum: 720p, 30 fps'))
+    Check 'the levels are right there under the trim controls' ([bool](Find-NameLike $w 'Light*: *') -and [bool](Find-NameLike $w 'Balanced*: *') -and [bool](Find-NameLike $w 'Maximum*: *'))
     Check 'so are Advanced options and New preset' ([bool](Find-Named $w 'Advanced options') -and [bool](Find-Named $w '+ New preset'))
     Check 'the drop zones made way' (-not (Find-Named $w 'Choose videos to compress') -and -not (Find-Named $w 'Choose a video to trim or crop first'))
     # Only looked for. Pressing it would play sound through the real speakers, so nothing here ever does.
@@ -136,7 +136,7 @@ Section 'right-click style start: the whole window opens on the trim controls, t
     $scale = [Dpi]::GetDpiForWindow([IntPtr]$w.Current.NativeWindowHandle) / 96.0
     Check 'it is wide enough for the picture' ([Math]::Abs($box.Width - 592) -le 1) ("{0:N0} wide, {1:N0} tall, on a screen {2:N0} by {3:N0}" -f $box.Width, $box.Height, ($screen.Width / $scale), ($screen.Height / $scale))
     $go = Get-Box (Find-ById $w 'ConfirmButton') $w
-    $levels = Get-Box (Find-Named $w 'Balanced: Up to 1080p') $w
+    $levels = Get-Box (Find-NameLike $w 'Balanced*: *') $w
     Check 'everything fits on screen without scrolling' ($levels.Bottom -lt $box.Bottom -and $box.Bottom -le ($screen.Bottom / $scale) + 8 -and $box.Top -ge -8) ("levels end at {0:N0}, window at {1:N0}" -f $levels.Bottom, $box.Bottom)
     Check 'nothing was compressed while it was open' ((Get-Videos) -join ',' -eq 'clip.mp4,second.mp4') ((Get-Videos) -join ',')
 

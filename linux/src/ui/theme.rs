@@ -110,6 +110,11 @@ window.flyweight-window {
     font-size: 12px;
 }
 
+.fw-summary-custom {
+    color: @fw_ink;
+    font-size: 12px;
+}
+
 .fw-danger {
     color: @fw_danger;
 }
@@ -174,6 +179,9 @@ window.flyweight-window {
 .fw-card-title {
     font-weight: 600;
     color: @fw_ink;
+}
+.fw-card-title-custom {
+    color: @fw_accent;
 }
 
 button.fw-primary {

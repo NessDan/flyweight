@@ -19,7 +19,7 @@ fn main() {
 
     if cli.mode == CliMode::Install {
         let settings = AppSettings::load(&AppSettings::default_path());
-        if let Err(e) = ShellMenu::install(&exe, &settings.custom_presets, &ShellMenu::data_home()) {
+        if let Err(e) = ShellMenu::install_with_settings(&exe, &settings, &ShellMenu::data_home()) {
             eprintln!("Failed to install desktop integration: {e}");
             std::process::exit(1);
         }

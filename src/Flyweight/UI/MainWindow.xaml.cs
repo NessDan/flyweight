@@ -53,6 +53,7 @@ namespace Flyweight.UI
         private bool _isBeingDragged;
         private bool _cannotAskAboutSnapping;
         private double _arrangedForWidth;
+        private string _lastBuiltInMenuStamp;
 
         /// <param name="presetsChanged">Called when custom presets come, go or get renamed, so the right-click menu can follow.</param>
         public MainWindow(AppSettings settings, string settingsPath, FFmpegTools tools, bool compact, bool dark, Action<AppSettings> presetsChanged = null)
@@ -86,6 +87,7 @@ namespace Flyweight.UI
             RebuildCustomCards();
             SyncCards();
             _isLoadingLevel = false;
+            _lastBuiltInMenuStamp = BuiltInMenuStamp();
             LoadLevelIntoPanel();
             RefreshOutputFolder();
 
@@ -923,10 +925,14 @@ namespace Flyweight.UI
 
         private void RefreshLevelText()
         {
+            RefreshBuiltInCards();
+
             var custom = CurrentCustom;
             if (custom != null) RefreshCard(custom);
 
+            bool customBuiltIn = custom == null && !_settings.IsDefault(_settings.SelectedLevel);
             LevelSummary.Text = custom != null ? LevelText.Describe(custom.Settings) : LevelText.Summary(_settings.SelectedLevel, CurrentLevel);
+            LevelSummary.SetResourceReference(TextBlock.ForegroundProperty, customBuiltIn ? "Ink" : "InkMuted");
             ResetButton.Visibility = custom != null || _settings.IsDefault(_settings.SelectedLevel) ? Visibility.Collapsed : Visibility.Visible;
             DeletePresetButton.Visibility = custom != null ? Visibility.Visible : Visibility.Collapsed;
             PresetNameRow.Visibility = custom != null ? Visibility.Visible : Visibility.Collapsed;
@@ -934,11 +940,49 @@ namespace Flyweight.UI
             QualitySlider.IsEnabled = CurrentLevel.TargetSizeMb <= 0;
         }
 
+        private void RefreshBuiltInCards()
+        {
+            RefreshBuiltInCard(LevelId.Light, LevelLight, LightTitle, LightCaption);
+            RefreshBuiltInCard(LevelId.Balanced, LevelBalanced, BalancedTitle, BalancedCaption);
+            RefreshBuiltInCard(LevelId.Maximum, LevelMaximum, MaximumTitle, MaximumCaption);
+        }
+
+        private void RefreshBuiltInCard(LevelId level, RadioButton card, TextBlock titleBlock, TextBlock captionBlock)
+        {
+            var settings = _settings.Get(level);
+            bool custom = !_settings.IsDefault(level);
+            string title = LevelText.CardTitle(level, settings);
+            string caption = LevelText.CardCaption(level, settings);
+
+            titleBlock.Text = title;
+            titleBlock.SetResourceReference(TextBlock.ForegroundProperty, custom ? "Accent" : "Ink");
+            captionBlock.Text = caption;
+            card.ToolTip = custom ? LevelText.Summary(level, settings) : null;
+            System.Windows.Automation.AutomationProperties.SetName(card, $"{title}: {caption}");
+        }
+
+        private string BuiltInMenuStamp()
+        {
+            return string.Join("|",
+                LevelText.MenuLabel(LevelId.Light, _settings.Get(LevelId.Light)),
+                LevelText.MenuLabel(LevelId.Balanced, _settings.Get(LevelId.Balanced)),
+                LevelText.MenuLabel(LevelId.Maximum, _settings.Get(LevelId.Maximum)));
+        }
+
+        private void SyncBuiltInMenuIfChanged()
+        {
+            string stamp = BuiltInMenuStamp();
+            if (stamp == _lastBuiltInMenuStamp) return;
+            _lastBuiltInMenuStamp = stamp;
+            _presetsChanged?.Invoke(_settings);
+        }
+
         private void ResetButton_Click(object sender, RoutedEventArgs e)
         {
             _settings.Reset(_settings.SelectedLevel);
             Save();
             LoadLevelIntoPanel();
+            SyncBuiltInMenuIfChanged();
         }
 
         // ---- advanced options ----
@@ -991,6 +1035,7 @@ namespace Flyweight.UI
             level.Quality = Presets.DefaultQuality(level.Codec);
             Save();
             LoadLevelIntoPanel();
+            SyncBuiltInMenuIfChanged();
         }
 
         private void Advanced_Changed(object sender, SelectionChangedEventArgs e)
@@ -1023,6 +1068,7 @@ namespace Flyweight.UI
 
             Save();
             RefreshLevelText();
+            SyncBuiltInMenuIfChanged();
         }
 
         // ---- where results go ----

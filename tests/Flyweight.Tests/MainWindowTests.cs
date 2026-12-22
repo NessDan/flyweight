@@ -746,6 +746,63 @@ namespace Flyweight.Tests
         }
 
         [Fact]
+        public void Editing_a_built_in_level_updates_its_card_summary_emphasis_and_menu_and_reset_restores_them()
+        {
+            OnUiThread(() =>
+            {
+                var window = NewWindow();
+                var maxCard = Named<RadioButton>(window, "LevelMaximum");
+                var summary = Named<TextBlock>(window, "LevelSummary");
+                var accent = window.FindResource("Accent");
+                var ink = window.FindResource("Ink");
+                var muted = window.FindResource("InkMuted");
+
+                maxCard.IsChecked = true;
+                Assert.Same(muted, summary.Foreground);
+                Assert.Equal(0, _menuUpdates);
+
+                Select(Named<ComboBox>(window, "ResolutionBox"), 480);
+                Select(Named<ComboBox>(window, "FrameRateBox"), 24);
+                Select(Named<ComboBox>(window, "AudioBox"), LevelSettings.AudioRemove);
+
+                var lines = ((StackPanel)maxCard.Content).Children.Cast<TextBlock>().ToArray();
+                Assert.Equal("Maximum · custom", lines[0].Text);
+                Assert.Same(accent, lines[0].Foreground);
+                Assert.Equal("480p, 24 fps, no audio", lines[1].Text);
+                Assert.Equal("Maximum · custom: 480p, 24 fps, no audio", System.Windows.Automation.AutomationProperties.GetName(maxCard));
+                Assert.Contains("no audio", maxCard.ToolTip as string);
+                Assert.Same(ink, summary.Foreground);
+                Assert.True(_menuUpdates > 0);
+
+                // Even after switching away and reopening the app, the changed card still shows its custom state.
+                Named<RadioButton>(window, "LevelBalanced").IsChecked = true;
+                Assert.Same(muted, summary.Foreground);
+                Assert.Equal("Maximum · custom", lines[0].Text);
+                Assert.Equal("480p, 24 fps, no audio", lines[1].Text);
+
+                var reopened = NewWindow();
+                var reopenedMax = Named<RadioButton>(reopened, "LevelMaximum");
+                var reopenedLines = ((StackPanel)reopenedMax.Content).Children.Cast<TextBlock>().ToArray();
+                Assert.Equal("Maximum · custom", reopenedLines[0].Text);
+                Assert.Same(reopened.FindResource("Accent"), reopenedLines[0].Foreground);
+                Assert.Equal("480p, 24 fps, no audio", reopenedLines[1].Text);
+
+                // Resetting puts the card, summary color, and menu back to defaults.
+                reopenedMax.IsChecked = true;
+                int beforeReset = _menuUpdates;
+                Click(Named<Button>(reopened, "ResetButton"));
+
+                Assert.Equal("Maximum", reopenedLines[0].Text);
+                Assert.Same(reopened.FindResource("Ink"), reopenedLines[0].Foreground);
+                Assert.Equal("720p, 30 fps", reopenedLines[1].Text);
+                Assert.Equal("Maximum: 720p, 30 fps", System.Windows.Automation.AutomationProperties.GetName(reopenedMax));
+                Assert.Null(reopenedMax.ToolTip);
+                Assert.Same(reopened.FindResource("InkMuted"), Named<TextBlock>(reopened, "LevelSummary").Foreground);
+                Assert.Equal(beforeReset + 1, _menuUpdates);
+            });
+        }
+
+        [Fact]
         public void The_save_folder_can_be_cleared_back_to_next_to_the_original()
         {
             OnUiThread(() =>
@@ -1201,6 +1258,15 @@ namespace Flyweight.Tests
                     Named<ToggleButton>(wide, "AdvancedToggle").IsChecked = true;
                     wide.ArrangeForWidth(1000);
                     Snapshot(wide, Path.Combine(dir, theme + "-8-wide.png"), 1000);
+
+                    var customLevel = AppSettings.Load(SettingsPath);
+                    var customMax = customLevel.Get(LevelId.Maximum);
+                    customMax.MaxShortSide = 480;
+                    customMax.MaxFps = 24;
+                    customMax.AudioKbps = LevelSettings.AudioRemove;
+                    customLevel.SelectLevel(LevelId.Maximum);
+                    var customLevelWindow = NewWindow(customLevel, dark: dark);
+                    Snapshot(customLevelWindow, Path.Combine(dir, theme + "-9-custom-level.png"));
 
                     // For the website. The results shown are real ones, from the table in the README.
                     var main = NewWindow(dark: dark);

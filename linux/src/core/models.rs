@@ -292,18 +292,97 @@ pub struct LevelText;
 
 impl LevelText {
     pub fn caption(settings: &LevelSettings) -> String {
+        let muted = settings.audio_kbps == LevelSettings::AUDIO_REMOVE;
         if settings.target_size_mb > 0 {
-            return format!("Under {} MB", settings.target_size_mb);
+            return if muted {
+                format!("Under {} MB, no audio", settings.target_size_mb)
+            } else {
+                format!("Under {} MB", settings.target_size_mb)
+            };
         }
-        let size = if settings.max_short_side > 0 {
-            format!("Up to {}p", settings.max_short_side)
+        let has_fps = settings.max_fps > 0;
+        let mut text = if settings.max_short_side > 0 {
+            if has_fps || muted {
+                format!("{}p", settings.max_short_side)
+            } else {
+                format!("Up to {}p", settings.max_short_side)
+            }
         } else {
             "Full resolution".to_string()
         };
-        if settings.max_fps > 0 {
-            format!("{size}, {} fps", settings.max_fps)
+        if has_fps {
+            text.push_str(&format!(", {} fps", settings.max_fps));
+        }
+        if muted {
+            text.push_str(", no audio");
+        }
+        text
+    }
+
+    pub fn level_name(level: LevelId) -> &'static str {
+        level.display_name()
+    }
+
+    pub fn card_title(level: LevelId, settings: &LevelSettings) -> String {
+        let name = Self::level_name(level);
+        if settings.same_as(&Presets::default_for(level)) {
+            name.to_string()
         } else {
-            size
+            format!("{name} · custom")
+        }
+    }
+
+    pub fn card_caption(level: LevelId, settings: &LevelSettings) -> String {
+        let def = Presets::default_for(level);
+        let cap = Self::caption(settings);
+        if settings.same_as(&def) || cap != Self::caption(&def) {
+            return cap;
+        }
+
+        let mut extras: Vec<String> = Vec::new();
+        if settings.codec != def.codec {
+            extras.push(match settings.codec {
+                VideoCodec::H264 => "H.264".to_string(),
+                VideoCodec::Hevc => "H.265".to_string(),
+                VideoCodec::Av1 => "AV1".to_string(),
+            });
+        }
+        if settings.encoder == EncoderChoice::Cpu {
+            extras.push("processor".to_string());
+        }
+        if settings.audio_kbps != def.audio_kbps && settings.audio_kbps != LevelSettings::AUDIO_REMOVE {
+            extras.push(if settings.audio_kbps == LevelSettings::AUDIO_KEEP {
+                "original audio".to_string()
+            } else {
+                format!("{} kbps audio", settings.audio_kbps)
+            });
+        }
+        if settings.quality != Presets::default_quality(settings.codec) {
+            extras.push(format!("quality {}", settings.quality));
+        }
+        if !settings.extra_args.trim().is_empty() {
+            extras.push("extra options".to_string());
+        }
+
+        if extras.is_empty() {
+            cap
+        } else {
+            format!("{cap} · {}", extras.join(", "))
+        }
+    }
+
+    pub fn menu_label(level: LevelId, settings: &LevelSettings) -> String {
+        let name = Self::level_name(level);
+        let cap = Self::card_caption(level, settings);
+        let mut chars = cap.chars();
+        let detail = match chars.next() {
+            Some(first) => format!("{}{}", first.to_lowercase(), chars.as_str()),
+            None => String::new(),
+        };
+        if settings.same_as(&Presets::default_for(level)) {
+            format!("{name} ({detail})")
+        } else {
+            format!("{name} (custom: {detail})")
         }
     }
 

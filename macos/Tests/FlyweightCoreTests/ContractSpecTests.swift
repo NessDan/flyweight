@@ -36,9 +36,13 @@ final class ContractSpecTests: XCTestCase {
             XCTAssertEqual(c.expected, Presets.isRetiredDefault(parseLevel(c.level), c.settings.toSettings()))
         }
         for c in p.levelText {
+            let level = parseLevel(c.level)
             let s = c.settings.toSettings()
             XCTAssertEqual(c.caption, LevelText.caption(s))
-            XCTAssertEqual(c.summary, LevelText.summary(parseLevel(c.level), s))
+            XCTAssertEqual(c.cardTitle, LevelText.cardTitle(level, s))
+            XCTAssertEqual(c.cardCaption, LevelText.cardCaption(level, s))
+            XCTAssertEqual(c.menuLabel, LevelText.menuLabel(level, s))
+            XCTAssertEqual(c.summary, LevelText.summary(level, s))
             XCTAssertEqual(c.describe, LevelText.describe(s))
         }
     }
@@ -330,7 +334,7 @@ final class ContractSpecTests: XCTestCase {
     }
     private struct CpuCrfCase: Decodable { let codec: String; let quality, expected: Int }
     private struct RetiredDefaultCase: Decodable { let level: String; let settings: SettingsDto; let expected: Bool }
-    private struct LevelTextCase: Decodable { let level: String; let settings: SettingsDto; let caption, summary, describe: String }
+    private struct LevelTextCase: Decodable { let level: String; let settings: SettingsDto; let caption, cardTitle, cardCaption, menuLabel, summary, describe: String }
 
     private struct MediaInfoCase: Decodable { let name, ffprobeJson: String; let expected: MediaInfoExpected }
     private struct MediaInfoExpected: Decodable {

@@ -55,9 +55,13 @@ fn presets_match_contract() {
         );
     }
     for c in p.level_text {
+        let level = parse_level(&c.level);
         let s = c.settings.to_settings();
         assert_eq!(c.caption, LevelText::caption(&s));
-        assert_eq!(c.summary, LevelText::summary(parse_level(&c.level), &s));
+        assert_eq!(c.card_title, LevelText::card_title(level, &s));
+        assert_eq!(c.card_caption, LevelText::card_caption(level, &s));
+        assert_eq!(c.menu_label, LevelText::menu_label(level, &s));
+        assert_eq!(c.summary, LevelText::summary(level, &s));
         assert_eq!(c.describe, LevelText::describe(&s));
     }
 }
@@ -473,10 +477,14 @@ struct RetiredDefaultCase {
 }
 
 #[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
 struct LevelTextCase {
     level: String,
     settings: SettingsDto,
     caption: String,
+    card_title: String,
+    card_caption: String,
+    menu_label: String,
     summary: String,
     describe: String,
 }

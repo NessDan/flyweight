@@ -12,25 +12,25 @@ public enum QuickActions {
             .appendingPathComponent("Services", isDirectory: true)
     }
 
-    public static func install(appExecutablePath: String, customPresets: [CustomPreset], servicesDir: URL = servicesFolder) throws {
+    public static func install(appExecutablePath: String, customPresets: [CustomPreset], settings: AppSettings? = nil, servicesDir: URL = servicesFolder) throws {
         try uninstall(servicesDir: servicesDir)
         try FileManager.default.createDirectory(at: servicesDir, withIntermediateDirectories: true)
 
-        try writeWorkflow(
-            in: servicesDir,
-            name: "Compress video (Light)",
-            command: buildShellCommand(exe: appExecutablePath, flags: ["--level", "light"])
-        )
-        try writeWorkflow(
-            in: servicesDir,
-            name: "Compress video (Balanced)",
-            command: buildShellCommand(exe: appExecutablePath, flags: ["--level", "balanced"])
-        )
-        try writeWorkflow(
-            in: servicesDir,
-            name: "Compress video (Maximum)",
-            command: buildShellCommand(exe: appExecutablePath, flags: ["--level", "maximum"])
-        )
+        for level in LevelId.allCases {
+            let workflowName: String
+            if let s = settings, !s.isDefault(level) {
+                let cap = LevelText.cardCaption(level, s.get(level))
+                let detail = sanitizeFilename("\(cap.prefix(1).lowercased())\(cap.dropFirst())")
+                workflowName = "Compress video (\(level.displayName) - custom, \(detail))"
+            } else {
+                workflowName = "Compress video (\(level.displayName))"
+            }
+            try writeWorkflow(
+                in: servicesDir,
+                name: workflowName,
+                command: buildShellCommand(exe: appExecutablePath, flags: ["--level", level.cliName])
+            )
+        }
         for preset in customPresets {
             let safeName = sanitizeFilename(preset.name)
             try writeWorkflow(

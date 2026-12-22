@@ -113,7 +113,7 @@ namespace Flyweight
                 using (var targets = InstallTargets.ForCurrentUser())
                 {
                     string exe = Installer.InstalledExePath(targets);
-                    if (File.Exists(exe)) ShellMenu.UpdateCustomPresets(targets.Classes, exe, settings.CustomPresets);
+                    if (File.Exists(exe)) ShellMenu.UpdateMenu(targets.Classes, exe, settings);
                 }
             }
             catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is System.Security.SecurityException)

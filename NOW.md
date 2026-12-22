@@ -9,6 +9,7 @@
     - Linux: `flyweight-linux-x86_64.tar.gz` — 393 KB (790 KB binary, 8/8 tests)
   - Added `.github/workflows/release.yml` to build all 3 platforms and publish GitHub Releases with `SHA256SUMS.txt` on `v*` tags.
   - Updated `docs/` website (`getflyweight.com`) and `README.md` with OS-detected download button + direct Windows/Mac/Linux links pointing to `releases/latest/download/...` (not deployed to Cloudflare yet).
+  - Updated built-in level cards, card captions (including `, no audio`), summary emphasis, and right-click menu labels across Windows, macOS, and Linux so customized built-in levels clearly show their actual settings (`· custom`).
 - **Next:**
   - Test `macos/` interactively on MacBook: drag trim handles & 4x crop zoom, CoreAudio lip-sync, Finder Quick Actions, and VMAF-calibrate `Presets.videoToolboxQuality`.
   - Test `linux/` interactively on Linux desktop (X11/Wayland, VA-API/NVENC, Dolphin/Nautilus menus).

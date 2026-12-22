@@ -71,6 +71,9 @@
         "level": "Light",
         "settings": { "codec": "Hevc", "encoder": "Auto", "quality": 34, "maxShortSide": 0, "maxFps": 0, "audioKbps": 128, "targetSizeMb": 0, "extraArgs": "" },
         "caption": "Full resolution",
+        "cardTitle": "Light",
+        "cardCaption": "Full resolution",
+        "menuLabel": "Light (full resolution)",
         "summary": "Keeps the full resolution and frame rate, and still shrinks the file a lot.",
         "describe": "H.265 · full resolution · 128 kbps audio"
       },
@@ -78,13 +81,19 @@
         "level": "Balanced",
         "settings": { "codec": "Hevc", "encoder": "Auto", "quality": 34, "maxShortSide": 1080, "maxFps": 0, "audioKbps": 128, "targetSizeMb": 0, "extraArgs": "" },
         "caption": "Up to 1080p",
+        "cardTitle": "Balanced",
+        "cardCaption": "Up to 1080p",
+        "menuLabel": "Balanced (up to 1080p)",
         "summary": "Keeps the frame rate, and brings anything larger down to 1080p.",
         "describe": "H.265 · up to 1080p · 128 kbps audio"
       },
       {
         "level": "Maximum",
         "settings": { "codec": "Hevc", "encoder": "Auto", "quality": 34, "maxShortSide": 720, "maxFps": 30, "audioKbps": 128, "targetSizeMb": 0, "extraArgs": "" },
-        "caption": "Up to 720p, 30 fps",
+        "caption": "720p, 30 fps",
+        "cardTitle": "Maximum",
+        "cardCaption": "720p, 30 fps",
+        "menuLabel": "Maximum (720p, 30 fps)",
         "summary": "The smallest files: brings video down to 720p at 30 fps.",
         "describe": "H.265 · up to 720p · 30 fps · 128 kbps audio"
       },
@@ -92,15 +101,51 @@
         "level": "Balanced",
         "settings": { "codec": "H264", "encoder": "Cpu", "quality": 32, "maxShortSide": 1080, "maxFps": 0, "audioKbps": 0, "targetSizeMb": 10, "extraArgs": "" },
         "caption": "Under 10 MB",
+        "cardTitle": "Balanced · custom",
+        "cardCaption": "Under 10 MB",
+        "menuLabel": "Balanced (custom: under 10 MB)",
         "summary": "Custom: H.264 · up to 1080p · original audio · under 10 MB · on the processor",
         "describe": "H.264 · up to 1080p · original audio · under 10 MB · on the processor"
       },
       {
         "level": "Light",
         "settings": { "codec": "Av1", "encoder": "Cpu", "quality": 44, "maxShortSide": 0, "maxFps": 60, "audioKbps": -1, "targetSizeMb": 0, "extraArgs": "" },
-        "caption": "Full resolution, 60 fps",
+        "caption": "Full resolution, 60 fps, no audio",
+        "cardTitle": "Light · custom",
+        "cardCaption": "Full resolution, 60 fps, no audio",
+        "menuLabel": "Light (custom: full resolution, 60 fps, no audio)",
         "summary": "Custom: AV1 · full resolution · 60 fps · no audio · on the processor",
         "describe": "AV1 · full resolution · 60 fps · no audio · on the processor"
+      },
+      {
+        "level": "Maximum",
+        "settings": { "codec": "Hevc", "encoder": "Auto", "quality": 34, "maxShortSide": 480, "maxFps": 24, "audioKbps": -1, "targetSizeMb": 0, "extraArgs": "" },
+        "caption": "480p, 24 fps, no audio",
+        "cardTitle": "Maximum · custom",
+        "cardCaption": "480p, 24 fps, no audio",
+        "menuLabel": "Maximum (custom: 480p, 24 fps, no audio)",
+        "summary": "Custom: H.265 · up to 480p · 24 fps · no audio",
+        "describe": "H.265 · up to 480p · 24 fps · no audio"
+      },
+      {
+        "level": "Balanced",
+        "settings": { "codec": "H264", "encoder": "Auto", "quality": 32, "maxShortSide": 1080, "maxFps": 0, "audioKbps": 128, "targetSizeMb": 0, "extraArgs": "" },
+        "caption": "Up to 1080p",
+        "cardTitle": "Balanced · custom",
+        "cardCaption": "Up to 1080p · H.264",
+        "menuLabel": "Balanced (custom: up to 1080p · H.264)",
+        "summary": "Custom: H.264 · up to 1080p · 128 kbps audio",
+        "describe": "H.264 · up to 1080p · 128 kbps audio"
+      },
+      {
+        "level": "Maximum",
+        "settings": { "codec": "Hevc", "encoder": "Cpu", "quality": 38, "maxShortSide": 720, "maxFps": 30, "audioKbps": 96, "targetSizeMb": 0, "extraArgs": "-g 120" },
+        "caption": "720p, 30 fps",
+        "cardTitle": "Maximum · custom",
+        "cardCaption": "720p, 30 fps · processor, 96 kbps audio, quality 38, extra options",
+        "menuLabel": "Maximum (custom: 720p, 30 fps · processor, 96 kbps audio, quality 38, extra options)",
+        "summary": "Custom: H.265 · up to 720p · 30 fps · 96 kbps audio · on the processor",
+        "describe": "H.265 · up to 720p · 30 fps · 96 kbps audio · on the processor"
       }
     ]
   },

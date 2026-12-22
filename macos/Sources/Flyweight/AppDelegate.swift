@@ -95,13 +95,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private func syncQuickActionsIfInstalled(_ settings: AppSettings) {
         guard QuickActions.isInstalled() else { return }
-        try? QuickActions.install(appExecutablePath: executablePath(), customPresets: settings.customPresets)
+        try? QuickActions.install(appExecutablePath: executablePath(), customPresets: settings.customPresets, settings: settings)
     }
 
     @objc private func installQuickActions() {
         let settings = AppSettings.load()
         do {
-            try QuickActions.install(appExecutablePath: executablePath(), customPresets: settings.customPresets)
+            try QuickActions.install(appExecutablePath: executablePath(), customPresets: settings.customPresets, settings: settings)
             let alert = NSAlert()
             alert.messageText = "Finder Quick Actions installed"
             alert.informativeText = "Right-click any video in Finder and choose Quick Actions to compress or trim it."

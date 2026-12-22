@@ -65,7 +65,7 @@ namespace Flyweight.Core
             if (!IsInstalledCopy(targets, sourceExe)) ReplaceProgram(sourceExe, exe);
 
             var settings = AppSettings.Load(Path.Combine(targets.SettingsFolder, AppSettings.FileName));
-            ShellMenu.Register(targets.Classes, exe, settings.CustomPresets);
+            ShellMenu.Register(targets.Classes, exe, settings.CustomPresets, settings);
             WriteUninstallEntry(targets, exe);
 
             CreateShortcut(Path.Combine(targets.StartMenuFolder, ShortcutName), exe);

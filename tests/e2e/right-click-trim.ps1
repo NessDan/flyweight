@@ -97,7 +97,7 @@ Check 'Apps & features shows the new version' ($version -and $entry.DisplayVersi
 "`n=== right-click menu, read through the real shell ==="
 $menu = @([ShellHelper]::List([string[]]@($clip)) | Where-Object { $_.Path -like 'Compress video > *' } | ForEach-Object { $_.Text })
 $menu | ForEach-Object { "   $_" }
-Check 'the three levels still come first' ((($menu | Select-Object -First 3) -join '|') -eq 'Light (full resolution)|Balanced (up to 1080p)|Maximum (720p, 30 fps)')
+Check 'the three levels still come first' ($menu.Count -ge 4 -and $menu[0] -like 'Light (*)' -and $menu[1] -like 'Balanced (*)' -and $menu[2] -like 'Maximum (*)') ($menu -join ' | ')
 Check 'Trim or crop first is the last entry' ($menu.Count -ge 4 -and $menu[-1] -like 'Trim or crop first*') $menu[-1]
 $typeScriptFile = Join-Path $work 'code.ts'; Set-Content -LiteralPath $typeScriptFile 'export {}'
 Check '.ts files still get no menu' (@([ShellHelper]::List([string[]]@($typeScriptFile)) | Where-Object { $_.Path -like 'Compress video > *' }).Count -eq 0)
@@ -108,7 +108,7 @@ Section 'right-click, Trim first, then cancel' {
     Start-Sleep -Milliseconds 800
     Check 'it is the only window on screen' (@(Get-AppWindows).Count -eq 1) ((Get-AppWindows | ForEach-Object { $_.Current.Name }) -join ' | ')
     Check 'it runs from the installed copy' (@(Get-AppProcesses)[0].Path -eq $InstalledExe) @(Get-AppProcesses)[0].Path
-    Check 'it is the whole window, with the levels under the trim controls' ($trim.GetCurrentPattern([System.Windows.Automation.TransformPattern]::Pattern).Current.CanResize -and [bool](Find-Named $trim 'Balanced: Up to 1080p') -and [bool](Find-Named $trim 'Advanced options') -and [bool](Find-ById $trim 'ConfirmButton'))
+    Check 'it is the whole window, with the levels under the trim controls' ($trim.GetCurrentPattern([System.Windows.Automation.TransformPattern]::Pattern).Current.CanResize -and [bool](Find-NameLike $trim 'Balanced*: *') -and [bool](Find-Named $trim 'Advanced options') -and [bool](Find-ById $trim 'ConfirmButton'))
     Invoke-Button $trim 'Cancel'
     Check 'the app closed' (Wait-AppGone 10)
     Check 'no files were made' ((Get-Videos) -join ',' -eq 'clip.mp4,second.mp4') ((Get-Videos) -join ',')

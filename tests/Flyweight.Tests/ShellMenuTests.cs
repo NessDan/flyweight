@@ -97,6 +97,35 @@ namespace Flyweight.Tests
             }
         }
 
+        [Fact]
+        public void Customized_levels_show_their_actual_settings_in_the_menu()
+        {
+            var settings = new AppSettings();
+            var max = settings.Get(LevelId.Maximum);
+            max.MaxShortSide = 480;
+            max.MaxFps = 24;
+            max.AudioKbps = LevelSettings.AudioRemove;
+
+            ShellMenu.Register(_classes, Exe, settings.CustomPresets, settings);
+
+            using (var light = Open(@"Flyweight.Menu\shell\1_light"))
+            using (var balanced = Open(@"Flyweight.Menu\shell\2_balanced"))
+            using (var maximum = Open(@"Flyweight.Menu\shell\3_maximum"))
+            {
+                Assert.Equal("Light (full resolution)", light.GetValue("MUIVerb"));
+                Assert.Equal("Balanced (up to 1080p)", balanced.GetValue("MUIVerb"));
+                Assert.Equal("Maximum (custom: 480p, 24 fps, no audio)", maximum.GetValue("MUIVerb"));
+            }
+
+            settings.Reset(LevelId.Maximum);
+            ShellMenu.UpdateMenu(_classes, Exe, settings);
+
+            using (var maximum = Open(@"Flyweight.Menu\shell\3_maximum"))
+            {
+                Assert.Equal("Maximum (720p, 30 fps)", maximum.GetValue("MUIVerb"));
+            }
+        }
+
         private static CustomPreset Custom(string id, string name)
         {
             return new CustomPreset { Id = id, Name = name, Settings = Presets.Default(LevelId.Balanced) };

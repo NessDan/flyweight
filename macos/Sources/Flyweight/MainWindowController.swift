@@ -221,6 +221,7 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSTextFi
     private let deletePresetButton = StyledButton(title: "Delete this preset", style: .link)
     private let newPresetButton = StyledButton(title: "+ New preset", style: .link)
     private var advancedExpanded = false
+    private var lastBuiltInMenuStamp = ""
 
     private let stackedSlot = NSStackView()
     private let advancedPanel = SurfaceBox()
@@ -278,6 +279,7 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSTextFi
         rebuildCustomCards()
         syncCards()
         isLoadingLevel = false
+        lastBuiltInMenuStamp = builtInMenuStamp()
         loadLevelIntoPanel()
         refreshOutputFolder()
 
@@ -933,6 +935,7 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSTextFi
             self.settings.reset(self.settings.selectedLevel)
             self.save()
             self.loadLevelIntoPanel()
+            self.syncBuiltInMenuIfChanged()
         }
         deletePresetButton.onClick = { [weak self] in self?.deletePresetClicked() }
         newPresetButton.onClick = { [weak self] in self?.newPresetClicked() }
@@ -1248,20 +1251,47 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSTextFi
     }
 
     private func refreshLevelText() {
+        refreshBuiltInCards()
         if let custom = currentCustom {
             refreshCustomCard(custom)
             levelSummary.stringValue = LevelText.describe(custom.settings)
+            levelSummary.textColor = Theme.inkMuted
             resetButton.isHidden = true
             deletePresetButton.isHidden = false
             presetNameRow.isHidden = false
         } else {
+            let customBuiltIn = !settings.isDefault(settings.selectedLevel)
             levelSummary.stringValue = LevelText.summary(settings.selectedLevel, currentLevel)
-            resetButton.isHidden = settings.isDefault(settings.selectedLevel)
+            levelSummary.textColor = customBuiltIn ? Theme.ink : Theme.inkMuted
+            resetButton.isHidden = !customBuiltIn
             deletePresetButton.isHidden = true
             presetNameRow.isHidden = true
         }
         qualityValueLabel.stringValue = String(currentLevel.quality)
         qualitySlider.isEnabled = currentLevel.targetSizeMb <= 0
+    }
+
+    private func refreshBuiltInCards() {
+        let pairs: [(LevelId, LevelCardView)] = [(.light, lightCard), (.balanced, balancedCard), (.maximum, maximumCard)]
+        for (level, card) in pairs {
+            let s = settings.get(level)
+            let isCustom = !settings.isDefault(level)
+            card.titleLabel.stringValue = LevelText.cardTitle(level, s)
+            card.titleLabel.textColor = isCustom ? Theme.accent : Theme.ink
+            card.captionLabel.stringValue = LevelText.cardCaption(level, s)
+            card.toolTip = isCustom ? LevelText.summary(level, s) : nil
+        }
+    }
+
+    private func builtInMenuStamp() -> String {
+        LevelId.allCases.map { LevelText.menuLabel($0, settings.get($0)) }.joined(separator: "|")
+    }
+
+    private func syncBuiltInMenuIfChanged() {
+        let stamp = builtInMenuStamp()
+        guard stamp != lastBuiltInMenuStamp else { return }
+        lastBuiltInMenuStamp = stamp
+        onPresetsChanged?(settings)
     }
 
     @objc private func codecChanged() {
@@ -1273,6 +1303,7 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSTextFi
         }
         save()
         loadLevelIntoPanel()
+        syncBuiltInMenuIfChanged()
     }
 
     @objc private func advancedChanged() { readPanel() }
@@ -1311,6 +1342,7 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSTextFi
         }
         save()
         refreshLevelText()
+        syncBuiltInMenuIfChanged()
     }
 
     // MARK: - File & folder dialogs

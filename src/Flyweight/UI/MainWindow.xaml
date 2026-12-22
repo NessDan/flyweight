@@ -95,22 +95,22 @@
           <RadioButton x:Name="LevelLight" Grid.Column="0" GroupName="Level" Style="{DynamicResource LevelCard}" Checked="Level_Checked"
                        AutomationProperties.Name="Light: Full resolution">
             <StackPanel>
-              <TextBlock Text="Light" FontWeight="SemiBold" />
-              <TextBlock Text="Full resolution" Style="{DynamicResource Muted}" />
+              <TextBlock x:Name="LightTitle" Text="Light" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+              <TextBlock x:Name="LightCaption" Text="Full resolution" Style="{DynamicResource Muted}" TextWrapping="Wrap" />
             </StackPanel>
           </RadioButton>
           <RadioButton x:Name="LevelBalanced" Grid.Column="2" GroupName="Level" Style="{DynamicResource LevelCard}" Checked="Level_Checked"
                        AutomationProperties.Name="Balanced: Up to 1080p">
             <StackPanel>
-              <TextBlock Text="Balanced" FontWeight="SemiBold" />
-              <TextBlock Text="Up to 1080p" Style="{DynamicResource Muted}" />
+              <TextBlock x:Name="BalancedTitle" Text="Balanced" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+              <TextBlock x:Name="BalancedCaption" Text="Up to 1080p" Style="{DynamicResource Muted}" TextWrapping="Wrap" />
             </StackPanel>
           </RadioButton>
           <RadioButton x:Name="LevelMaximum" Grid.Column="4" GroupName="Level" Style="{DynamicResource LevelCard}" Checked="Level_Checked"
                        AutomationProperties.Name="Maximum: 720p, 30 fps">
             <StackPanel>
-              <TextBlock Text="Maximum" FontWeight="SemiBold" />
-              <TextBlock Text="720p, 30 fps" Style="{DynamicResource Muted}" />
+              <TextBlock x:Name="MaximumTitle" Text="Maximum" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+              <TextBlock x:Name="MaximumCaption" Text="720p, 30 fps" Style="{DynamicResource Muted}" TextWrapping="Wrap" />
             </StackPanel>
           </RadioButton>
         </Grid>

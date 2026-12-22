@@ -91,6 +91,7 @@ struct MainState {
     before_trim_width: i32,
     before_trim_title: String,
     custom_cards: Vec<(String, gtk4::Button, gtk4::Label, gtk4::Label)>,
+    last_builtin_menu_stamp: String,
 }
 
 struct MainUi {
@@ -108,8 +109,14 @@ struct MainUi {
     drop_hint: gtk4::Label,
 
     light_card: gtk4::Button,
+    light_title_lbl: gtk4::Label,
+    light_cap_lbl: gtk4::Label,
     balanced_card: gtk4::Button,
+    balanced_title_lbl: gtk4::Label,
+    balanced_cap_lbl: gtk4::Label,
     maximum_card: gtk4::Button,
+    maximum_title_lbl: gtk4::Label,
+    maximum_cap_lbl: gtk4::Label,
     custom_cards_grid: gtk4::Grid,
     level_summary: gtk4::Label,
     advanced_toggle: gtk4::Button,
@@ -234,9 +241,9 @@ pub fn build_and_present(app: &gtk4::Application, cli: CliArgs, instance: Rc<Ref
     // Built-in level cards
     let levels_row = gtk4::Box::new(gtk4::Orientation::Horizontal, 8);
     levels_row.set_homogeneous(true);
-    let (light_card, _, _) = make_level_card("Light", "Full resolution");
-    let (balanced_card, _, _) = make_level_card("Balanced", "Up to 1080p");
-    let (maximum_card, _, _) = make_level_card("Maximum", "720p, 30 fps");
+    let (light_card, light_title_lbl, light_cap_lbl) = make_level_card("Light", "Full resolution");
+    let (balanced_card, balanced_title_lbl, balanced_cap_lbl) = make_level_card("Balanced", "Up to 1080p");
+    let (maximum_card, maximum_title_lbl, maximum_cap_lbl) = make_level_card("Maximum", "720p, 30 fps");
     levels_row.append(&light_card);
     levels_row.append(&balanced_card);
     levels_row.append(&maximum_card);
@@ -428,6 +435,7 @@ pub fn build_and_present(app: &gtk4::Application, cli: CliArgs, instance: Rc<Ref
         }
     }
 
+    let last_builtin_menu_stamp = builtin_menu_stamp(&settings);
     let ui = Rc::new(MainUi {
         window: window.clone(),
         state: RefCell::new(MainState {
@@ -454,6 +462,7 @@ pub fn build_and_present(app: &gtk4::Application, cli: CliArgs, instance: Rc<Ref
             before_trim_width: FULL_WINDOW_MIN_WIDTH,
             before_trim_title: "Flyweight".into(),
             custom_cards: Vec::new(),
+            last_builtin_menu_stamp,
         }),
         is_loading: Cell::new(false),
         tx: tx.clone(),
@@ -465,8 +474,14 @@ pub fn build_and_present(app: &gtk4::Application, cli: CliArgs, instance: Rc<Ref
         drop_zones_row,
         drop_hint,
         light_card: light_card.clone(),
+        light_title_lbl,
+        light_cap_lbl,
         balanced_card: balanced_card.clone(),
+        balanced_title_lbl,
+        balanced_cap_lbl,
         maximum_card: maximum_card.clone(),
+        maximum_title_lbl,
+        maximum_cap_lbl,
         custom_cards_grid,
         level_summary,
         advanced_toggle: advanced_toggle.clone(),
@@ -1371,6 +1386,7 @@ impl MainUi {
         }
         self.save();
         self.load_level_into_panel();
+        self.sync_builtin_menu_if_changed();
     }
 
     fn toggle_advanced(&self) {
@@ -1436,6 +1452,7 @@ impl MainUi {
 
     fn refresh_level_text(&self) {
         let st = self.state.borrow();
+        self.refresh_builtin_cards(&st.settings);
         let level = st.settings.selected();
         if let Some(custom) = st.settings.find_custom(st.settings.selected_custom_id.as_deref()) {
             let cap = LevelText::caption(&custom.settings);
@@ -1443,19 +1460,65 @@ impl MainUi {
                 cap_lbl.set_text(&cap);
             }
             self.level_summary.set_text(&LevelText::describe(&custom.settings));
+            self.level_summary.remove_css_class("fw-summary-custom");
+            self.level_summary.add_css_class("fw-muted");
             self.reset_btn.set_visible(false);
             self.delete_preset_btn.set_visible(true);
             self.preset_name_row.set_visible(true);
         } else {
+            let is_custom = !st.settings.is_default(st.settings.selected_level);
             self.level_summary
                 .set_text(&LevelText::summary(st.settings.selected_level, &level));
-            self.reset_btn
-                .set_visible(!st.settings.is_default(st.settings.selected_level));
+            if is_custom {
+                self.level_summary.remove_css_class("fw-muted");
+                self.level_summary.add_css_class("fw-summary-custom");
+            } else {
+                self.level_summary.remove_css_class("fw-summary-custom");
+                self.level_summary.add_css_class("fw-muted");
+            }
+            self.reset_btn.set_visible(is_custom);
             self.delete_preset_btn.set_visible(false);
             self.preset_name_row.set_visible(false);
         }
         self.quality_value.set_text(&level.quality.to_string());
         self.quality_scale.set_sensitive(level.target_size_mb <= 0);
+    }
+
+    fn refresh_builtin_cards(&self, settings: &AppSettings) {
+        let cards = [
+            (LevelId::Light, &self.light_card, &self.light_title_lbl, &self.light_cap_lbl),
+            (LevelId::Balanced, &self.balanced_card, &self.balanced_title_lbl, &self.balanced_cap_lbl),
+            (LevelId::Maximum, &self.maximum_card, &self.maximum_title_lbl, &self.maximum_cap_lbl),
+        ];
+        for (lvl, btn, title_lbl, cap_lbl) in cards {
+            let s = settings.get(lvl);
+            let is_custom = !settings.is_default(lvl);
+            title_lbl.set_text(&LevelText::card_title(lvl, &s));
+            if is_custom {
+                title_lbl.add_css_class("fw-card-title-custom");
+                btn.set_tooltip_text(Some(&LevelText::summary(lvl, &s)));
+            } else {
+                title_lbl.remove_css_class("fw-card-title-custom");
+                btn.set_tooltip_text(None);
+            }
+            cap_lbl.set_text(&LevelText::card_caption(lvl, &s));
+        }
+    }
+
+    fn sync_builtin_menu_if_changed(&self) {
+        let changed = {
+            let mut st = self.state.borrow_mut();
+            let stamp = builtin_menu_stamp(&st.settings);
+            if stamp == st.last_builtin_menu_stamp {
+                false
+            } else {
+                st.last_builtin_menu_stamp = stamp;
+                true
+            }
+        };
+        if changed {
+            self.sync_shell_menus();
+        }
     }
 
     fn on_codec_changed(&self) {
@@ -1472,6 +1535,7 @@ impl MainUi {
         });
         self.save();
         self.load_level_into_panel();
+        self.sync_builtin_menu_if_changed();
     }
 
     fn read_panel(&self) {
@@ -1522,6 +1586,7 @@ impl MainUi {
         });
         self.save();
         self.refresh_level_text();
+        self.sync_builtin_menu_if_changed();
     }
 
     // ---- Dialogs & menus ----
@@ -1608,8 +1673,10 @@ impl MainUi {
         let exe = std::env::current_exe()
             .map(|p| p.to_string_lossy().into_owned())
             .unwrap_or_else(|_| "flyweight".into());
-        let presets = self.state.borrow().settings.custom_presets.clone();
-        let res = ShellMenu::install(&exe, &presets, &ShellMenu::data_home());
+        let res = {
+            let st = self.state.borrow();
+            ShellMenu::install_with_settings(&exe, &st.settings, &ShellMenu::data_home())
+        };
         let (title, detail) = match res {
             Ok(()) => (
                 "File manager menus installed",
@@ -1642,8 +1709,8 @@ impl MainUi {
         let exe = std::env::current_exe()
             .map(|p| p.to_string_lossy().into_owned())
             .unwrap_or_else(|_| "flyweight".into());
-        let presets = self.state.borrow().settings.custom_presets.clone();
-        let _ = ShellMenu::update_custom_presets(&exe, &presets, &ShellMenu::data_home());
+        let st = self.state.borrow();
+        let _ = ShellMenu::update_menu(&exe, &st.settings, &ShellMenu::data_home());
     }
 
     fn save(&self) {
@@ -1709,6 +1776,15 @@ fn make_drop_zone(symbol: &str, title: &str, subtitle: &str, small: bool) -> gtk
     btn
 }
 
+fn builtin_menu_stamp(settings: &AppSettings) -> String {
+    format!(
+        "{}|{}|{}",
+        LevelText::menu_label(LevelId::Light, &settings.get(LevelId::Light)),
+        LevelText::menu_label(LevelId::Balanced, &settings.get(LevelId::Balanced)),
+        LevelText::menu_label(LevelId::Maximum, &settings.get(LevelId::Maximum)),
+    )
+}
+
 fn make_level_card(title: &str, caption: &str) -> (gtk4::Button, gtk4::Label, gtk4::Label) {
     let btn = gtk4::Button::new();
     btn.add_css_class("fw-level-card");
@@ -1720,7 +1796,7 @@ fn make_level_card(title: &str, caption: &str) -> (gtk4::Button, gtk4::Label, gt
     let c = gtk4::Label::new(Some(caption));
     c.add_css_class("fw-muted");
     c.set_xalign(0.0);
-    c.set_ellipsize(gtk4::pango::EllipsizeMode::End);
+    c.set_wrap(true);
     bx.append(&t);
     bx.append(&c);
     btn.set_child(Some(&bx));

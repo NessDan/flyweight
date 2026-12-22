@@ -77,6 +77,24 @@ namespace Flyweight.Tests
         }
 
         [Fact]
+        public void Updating_keeps_customized_level_labels_in_the_right_click_menu()
+        {
+            var settings = AppSettings.Load(Path.Combine(_targets.SettingsFolder, "settings.json"));
+            var max = settings.Get(LevelId.Maximum);
+            max.MaxShortSide = 480;
+            max.MaxFps = 24;
+            max.AudioKbps = LevelSettings.AudioRemove;
+            settings.Save(Path.Combine(_targets.SettingsFolder, "settings.json"));
+
+            Installer.Install(_targets, _sourceExe, desktopIcon: false);
+
+            using (var item = _targets.Classes.OpenSubKey(@"Flyweight.Menu\shell\3_maximum"))
+            {
+                Assert.Equal("Maximum (custom: 480p, 24 fps, no audio)", item.GetValue("MUIVerb"));
+            }
+        }
+
+        [Fact]
         public void Adds_start_menu_and_desktop_shortcuts()
         {
             Installer.Install(_targets, _sourceExe, desktopIcon: true);

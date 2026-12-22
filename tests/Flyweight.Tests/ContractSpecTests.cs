@@ -59,9 +59,13 @@ namespace Flyweight.Tests
 
             foreach (var c in Spec.Presets.LevelText)
             {
+                var level = ParseLevel(c.Level);
                 var settings = c.Settings.ToSettings();
                 Assert.Equal(c.Caption, LevelText.Caption(settings));
-                Assert.Equal(c.Summary, LevelText.Summary(ParseLevel(c.Level), settings));
+                Assert.Equal(c.CardTitle, LevelText.CardTitle(level, settings));
+                Assert.Equal(c.CardCaption, LevelText.CardCaption(level, settings));
+                Assert.Equal(c.MenuLabel, LevelText.MenuLabel(level, settings));
+                Assert.Equal(c.Summary, LevelText.Summary(level, settings));
                 Assert.Equal(c.Describe, LevelText.Describe(settings));
             }
         }
@@ -338,6 +342,9 @@ namespace Flyweight.Tests
             [DataMember(Name = "level")] public string Level { get; set; }
             [DataMember(Name = "settings")] public SettingsDto Settings { get; set; }
             [DataMember(Name = "caption")] public string Caption { get; set; }
+            [DataMember(Name = "cardTitle")] public string CardTitle { get; set; }
+            [DataMember(Name = "cardCaption")] public string CardCaption { get; set; }
+            [DataMember(Name = "menuLabel")] public string MenuLabel { get; set; }
             [DataMember(Name = "summary")] public string Summary { get; set; }
             [DataMember(Name = "describe")] public string Describe { get; set; }
         }
