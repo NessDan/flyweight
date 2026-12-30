@@ -71,6 +71,6 @@ Someone is using this PC while you work. Nothing you run may open a window where
 
 ## Status
 
-For work that runs past one sitting, keep `NOW.md` current so another session or another AI (Claude, Codex) can pick up at any moment. Rewrite it rather than appending to it: when a piece of work finishes, before a long run, and when usage is running low. Keep it to about 20 lines: the goal, the branch, what's done, what's next and open questions. Commit it with the work it describes. Skip it for tasks that finish in one sitting.
+For work that runs past one sitting, keep `NOW.md` current so another session or another AI (Claude, Codex, Antigravity) can pick up at any moment. Rewrite it rather than appending to it: when a piece of work finishes, before a long run, and when usage is running low. Keep it to about 20 lines: the goal, the branch, what's done, what's next and open questions.
 
-This repo is public, so keep `NOW.md` free of anything private, and delete it once the work is done.
+This repo is public: keep `NOW.md` and `DECISIONS.md` in `.notes/` (`~/Work/work-notes/video-compressor/`, private), never in this public repo. Skip `NOW.md` for tasks that finish in one sitting.

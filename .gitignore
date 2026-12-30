@@ -18,6 +18,7 @@ Thumbs.db
 
 # Local Claude Code settings
 .claude/
+.notes/
 
 # Cloudflare's local working files
 .wrangler/
